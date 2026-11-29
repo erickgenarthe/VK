@@ -21,8 +21,8 @@ fundo claro com a logo esmaecida, faixa âmbar, cartões arredondados, modo
 escuro automático e as cores das salas (Ninho, Arca, Reino, Safári, Connect).
 Logo e imagens das salas estão em `kids/assets/`.
 
-> As **faixas de idade** das salas são uma sugestão minha (Ninho 0–1, Arca 2–3,
-> Reino 4–5, Safári 6–8, Connect 9–12). Confirme e ajuste em Ajustes.
+Faixas de idade padrão (anos completos, ajustáveis em Ajustes): Ninho 0–1, Arca 2–3,
+Reino 4–5, Safári 6–7, Connect 8–11.
 
 ## Como a família usa (totem)
 

@@ -13,13 +13,13 @@
     nomeIgreja: 'Videira',
     nomeEvento: 'VIDEIRA KIDS', // marca impressa na etiqueta
     etiqueta: { larguraMm: 90, alturaMm: 29 }, // mesmo modelo do check-in de voluntários (paisagem)
-    // Salas do painel. As faixas de idade são uma SUGESTÃO (ordem do Ninho ao Connect): ajuste em Ajustes.
+    // Salas do painel. Faixas de idade em anos completos; ajustáveis em Ajustes.
     salas: [
       { nome: 'Ninho', de: 0, ate: 1 },
       { nome: 'Arca', de: 2, ate: 3 },
       { nome: 'Reino', de: 4, ate: 5 },
-      { nome: 'Safári', de: 6, ate: 8 },
-      { nome: 'Connect', de: 9, ate: 12 },
+      { nome: 'Safári', de: 6, ate: 7 },
+      { nome: 'Connect', de: 8, ate: 11 },
     ],
   };
 
