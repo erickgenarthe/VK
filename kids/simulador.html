@@ -23,6 +23,13 @@ button.s{background:var(--card);color:var(--pri);border:2px solid var(--pri)}
 table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}th{font-size:.72rem;text-transform:uppercase;opacity:.7}
 code{background:var(--acc);padding:1px 7px;border-radius:7px;font-weight:800}
 .dica{font-size:.85rem;opacity:.8;margin:0 14px}
+.pitch{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px}
+.pitch div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.pitch b{display:block;font:800 1.05rem "Baloo 2",sans-serif;color:var(--pri)}
+.pitch span{font-size:.88rem;line-height:1.35}
+details.roteiro{margin:0 14px 6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px}
+details.roteiro summary{font:800 1rem "Baloo 2",sans-serif;color:var(--pri);cursor:pointer}
+details.roteiro ol{margin:8px 0 4px;padding-left:20px;font-size:.9rem;line-height:1.5}
 </style>
 </head>
 <body>
@@ -32,6 +39,19 @@ code{background:var(--acc);padding:1px 7px;border-radius:7px;font-weight:800}
   <button class="s" id="bLimpaDia">Esvaziar o dia (check-ins)</button>
   <button id="bReset">Reiniciar simulação</button>
 </header>
+<div class="pitch">
+  <div><b>Check-in em segundos</b><span>A família digita o código e toca nas crianças. O totem mede e mostra o tempo.</span></div>
+  <div><b>Alergia impressa em destaque</b><span>Bloco preto na etiqueta da criança e contagem de alergias na sala, em tempo real.</span></div>
+  <div><b>Saída só com QR ou código</b><span>O responsável mostra a etiqueta. Sem ela, a equipe precisa confirmar a liberação.</span></div>
+  <div><b>Sem app, sem senha</b><span>Cadastro único no próprio totem. Depois, código de 4 dígitos ou telefone.</span></div>
+</div>
+<details class="roteiro" open><summary>Roteiro de demonstração (2 minutos)</summary><ol>
+  <li>No totem, toque em <b>Já tenho cadastro</b> e digite <b>1234</b> (Maria Silva).</li>
+  <li>Marque as crianças e confirme. Veja as etiquetas e o tempo do check-in.</li>
+  <li>No app da equipe, aba <b>Hoje</b>: salas com cores, alergia e códigos em tempo real.</li>
+  <li>Dê a <b>Saída</b> com o código da etiqueta. Tente um código errado primeiro.</li>
+  <li>No totem, <b>Primeira vez aqui</b>: cadastre uma família nova em 2 passos.</li>
+</ol></details>
 <p class="dica">À esquerda, o <b>totem</b> da portaria; à direita, o <b>app da equipe</b>. Tudo é salvo só neste navegador. As etiquetas aparecem na tela em vez de imprimir. Use os códigos/telefones da tabela abaixo.</p>
 <div class="wrap">
   <div class="col"><h2>🧸 Totem / tablet</h2><div class="dev" id="devTotem"><iframe id="fTotem" src="index.html" title="Totem"></iframe></div></div>

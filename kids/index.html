@@ -10,10 +10,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
+html{height:100%}
+body{min-height:100%;margin:0}
+body{display:flex;flex-direction:column}
+.view [hidden],[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:20px;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 input,textarea{-webkit-user-select:text;user-select:text}
-main{min-height:100%;display:flex;flex-direction:column;align-items:center;padding:24px 16px;max-width:760px;margin:0 auto}
+main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:24px 16px;max-width:760px;margin:0 auto}
 .view.on{margin-block:auto}
 .view{display:none;width:100%;flex-direction:column;gap:18px;align-items:stretch}
 .view.on{display:flex}
@@ -65,13 +68,11 @@ textarea{resize:none;height:64px}
 
 :root{--bg:#f6f1e7;--card:#fffdf8;--ink:#2b1233;--mut:#74307f;--line:rgba(80,30,90,.18);--pri:#8b1a9c;--pri-ink:#fff;--acc:#f9cf00;--acc-ink:#3a2a00;--blue:#6aabe4;--teal:#00ac69;--coral:#f3816e;--err:#c0392b;--ok:#0b8a3a;--tint:#f2e3f5;--shadow:0 8px 18px -10px rgba(60,10,70,.35),0 1px 3px rgba(60,10,70,.1)}
 @media (prefers-color-scheme:dark){:root{--bg:#1a0f1e;--card:#271730;--ink:#fff7ff;--mut:#d9b8e0;--line:rgba(255,255,255,.18);--pri:#b44bc6;--acc:#f9cf00;--acc-ink:#2a1f00;--tint:#3a1f45}}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(assets/logo.png) no-repeat center 46%/min(70vw,640px);opacity:.08;pointer-events:none}
-@media (prefers-color-scheme:dark){body::before{opacity:.14}}
 h1,h2,h3,.btn,.display,.keys button,.n,.step,.stat b{font-family:"Fredoka","Nunito",system-ui,sans-serif}
 .sala{display:inline-block;font-size:.72rem;font-weight:800;padding:2px 10px;border-radius:99px;margin-right:4px;vertical-align:middle}
 
 main{position:relative}
-body.modo-demo main{padding-top:52px}
+body.modo-demo{padding-top:36px}
 .btn{border-radius:22px;box-shadow:var(--shadow)}
 .btn.link{box-shadow:none}
 .card,.codebox,.kid-form{border-radius:26px;box-shadow:var(--shadow)}
@@ -99,11 +100,6 @@ p{color:var(--mut)}
 .banner,.demo{background:var(--acc);color:var(--acc-ink)}
 @media (prefers-color-scheme:dark){.hero{text-shadow:3px 3px 0 #5a1768}}
 
-body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(assets/deco-top.svg) right -10px top -8px/min(34vw,240px) no-repeat,url(assets/deco-bottom.svg) left -10px bottom -8px/min(34vw,240px) no-repeat}
-body.sem-fundo::before{background-size:auto;background:repeating-conic-gradient(from -5deg at 50% var(--sun-y,24%),#fcd400 0 10deg,transparent 10deg 20deg);opacity:1;-webkit-mask:radial-gradient(circle at 50% var(--sun-y,24%),#000 0,#000 14%,transparent 50%);mask:radial-gradient(circle at 50% var(--sun-y,24%),#000 0,#000 14%,transparent 50%)}
-@media (prefers-color-scheme:dark){body.sem-fundo::before{opacity:.45}}
-.brand-logo{width:min(46vw,210px);height:auto;aspect-ratio:1;object-fit:contain;padding:min(7vw,30px) min(6vw,26px);border-radius:50%;background:var(--bg);box-shadow:0 0 0 6px rgba(255,255,255,.75),var(--shadow)}
-#v-final .brand-logo{width:min(30vw,130px);padding:min(4vw,18px)}
 .opt .stp{background:var(--blue);color:#06233f}
 .opt.b .stp{background:var(--acc);color:var(--acc-ink)}
 .opt b{color:var(--pri);font-family:"Baloo 2","Fredoka",sans-serif;font-weight:800}
@@ -116,11 +112,37 @@ body.sem-fundo::before{background-size:auto;background:repeating-conic-gradient(
 .display,.keys button{color:var(--pri)}
 main{z-index:1}
 @media (max-width:540px){.opt{padding:16px 18px;min-height:84px;gap:14px}.opt b{font-size:1.3rem}.opt small{font-size:.9rem}.opt .stp{width:40px;height:40px}.codebox .n{font-size:3.4rem}body{font-size:18px}}
-@media (max-height:760px){.brand-logo{width:min(34vw,150px)}}
+
+/* ---- faixas de marca: a decoracao vive em faixas reservadas e NUNCA atras de texto ---- */
+.brand{position:relative;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;height:64px;background:var(--card);border-bottom:5px solid var(--acc)}
+.brand .brand-logo{position:relative;z-index:1;height:42px;width:auto}
+body.hero-on .brand{height:clamp(215px,30vh,290px);border-bottom:0;background:repeating-conic-gradient(from -5deg at 50% 50%,#fcd400 0 10deg,var(--bg) 10deg 20deg)}
+body.hero-on .brand::after{content:"";position:absolute;inset:auto 0 0 0;height:38%;background:linear-gradient(transparent,var(--bg))}
+body.hero-on .brand .brand-logo{height:76%;aspect-ratio:1;width:auto;object-fit:contain;padding:5%;border-radius:50%;background:var(--bg);box-shadow:0 0 0 6px rgba(255,255,255,.75),var(--shadow)}
+/* faixa fina nas cores da logo, so nas telas calmas */
+.foot{display:none;flex:none;height:10px}
+body.hero-on .foot{display:flex}
+.foot i{flex:1}.foot i:nth-child(1){background:#f9cf00}.foot i:nth-child(2){background:#8b1a9c}.foot i:nth-child(3){background:#6aabe4}.foot i:nth-child(4){background:#00ac69}.foot i:nth-child(5){background:#f3816e}
+/* cadastro em 2 passos */
+.steps{display:flex;gap:10px;justify-content:center}
+.steps span{font:800 .95rem "Baloo 2",sans-serif;padding:6px 16px;border-radius:99px;background:var(--card);border:2px solid var(--line);color:var(--mut)}
+.steps span.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.steps span.ok{background:var(--tint);color:var(--pri);border-color:var(--tint)}
+/* tela final */
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.how div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 8px;text-align:center;box-shadow:var(--shadow)}
+.how b{display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:0 auto 6px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font:800 1.1rem "Baloo 2",sans-serif}
+.how span{font-weight:800;font-size:.95rem;color:var(--ink);line-height:1.2;display:block}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--pri);transform-origin:left;animation:bar 25s linear forwards}
+@keyframes bar{to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.bar i{animation:none}}
+.tempo{font-family:"Baloo 2",sans-serif;font-weight:800;color:var(--pri)}
 </style>
 </head>
 <body>
 <div class="banner" id="demoBanner" style="display:none">MODO DEMONSTRAÇÃO · teste: código 1234</div>
+<header class="brand" id="brand"><img class="brand-logo" src="assets/logo.png" alt="Videira Kids"></header>
 <main>
 
   <!-- Configuração do aparelho (só quando o Firebase está ligado e ninguém entrou) -->
@@ -138,7 +160,6 @@ main{z-index:1}
 
   <!-- Início -->
   <section class="view" id="v-home">
-    <img class="brand-logo" src="assets/logo.png" alt="Videira Kids">
     <span class="pill-y">Check-in</span>
     <h1 id="hTitulo" class="hero">Bem-vindo ao Videira Kids!</h1>
     <p class="center" id="hSub">Deixe seu pequeno pronto para Viver, Amar, Servir e Se Divertir na igreja!</p>
@@ -158,19 +179,27 @@ main{z-index:1}
 
   <!-- Cadastro -->
   <section class="view" id="v-cadastro">
-    <h2 class="center hero">Primeira vez aqui? Bem-vindo(a)! 💛</h2>
-    <p class="center">Cadastro rápido — só uma vez, sem baixar nada.</p>
-    <div class="card" style="display:flex;flex-direction:column;gap:14px">
-      <div><label for="cNome">Seu nome (responsável)</label><input type="text" id="cNome" autocomplete="off"></div>
-      <div><label for="cTel">Seu telefone com DDD</label><input type="tel" id="cTel" inputmode="numeric" autocomplete="off" placeholder="(11) 99999-0000"></div>
+    <div class="steps"><span id="sp1" class="on">1 · Você</span><span id="sp2">2 · Seus filhos</span></div>
+    <h2 class="center hero">Primeira vez aqui? Bem-vindo(a)!</h2>
+    <p class="center">Cadastro rápido, só uma vez, sem baixar nada.</p>
+    <div id="cad1" style="display:flex;flex-direction:column;gap:16px">
+      <div class="card" style="display:flex;flex-direction:column;gap:14px">
+        <div><label for="cNome">Seu nome (responsável)</label><input type="text" id="cNome" autocomplete="off"></div>
+        <div><label for="cTel">Seu telefone com DDD</label><input type="tel" id="cTel" inputmode="numeric" autocomplete="off" placeholder="(11) 99999-0000"></div>
+      </div>
+      <div class="msg err" id="c1Msg"></div>
+      <button class="btn grande" id="c1Ok">Continuar</button>
+      <button class="btn link" data-go="home">← Voltar</button>
     </div>
-    <h2>Seus filhos</h2>
-    <div id="kids" style="display:flex;flex-direction:column;gap:14px"></div>
-    <button class="btn sec" id="addKid">+ Adicionar outra criança</button>
-    <label class="cons"><input type="checkbox" id="cCons"><span>Autorizo o uso dos dados meus e das crianças apenas para o cuidado e a segurança no ministério infantil, e o contato em caso de necessidade.</span></label>
-    <div class="msg err" id="cMsg"></div>
-    <button class="btn grande" id="cOk">Concluir cadastro</button>
-    <button class="btn link" data-go="home">← Voltar</button>
+    <div id="cad2" hidden style="display:flex;flex-direction:column;gap:16px">
+      <h2>Seus filhos</h2>
+      <div id="kids" style="display:flex;flex-direction:column;gap:14px"></div>
+      <button class="btn sec" id="addKid">+ Adicionar outra criança</button>
+      <label class="cons"><input type="checkbox" id="cCons"><span>Autorizo o uso dos dados meus e das crianças apenas para o cuidado e a segurança no ministério infantil, e o contato em caso de necessidade.</span></label>
+      <div class="msg err" id="cMsg"></div>
+      <button class="btn grande" id="cOk">Concluir cadastro</button>
+      <button class="btn link" id="c2Voltar">← Voltar</button>
+    </div>
   </section>
 
   <!-- Escolher crianças -->
@@ -190,14 +219,16 @@ main{z-index:1}
 
   <!-- Final -->
   <section class="view" id="v-final">
-    <img class="brand-logo" src="assets/logo.png" alt="" style="width:min(32vw,170px)">
-    <h1 class="hero">Tudo certo!</h1>
-    <p class="center">Pegue as etiquetas na impressora. Cole a da criança na roupa e guarde a sua para a retirada.</p>
+    <h1 class="hero" style="text-align:center">Tudo certo!</h1>
+    <p class="center tempo" id="fTempo" hidden></p>
+    <div class="how"><div><b>1</b><span>Pegue as etiquetas na impressora</span></div><div><b>2</b><span>Cole a da criança na roupa</span></div><div><b>3</b><span>Guarde a sua para a retirada</span></div></div>
     <div class="codebox"><p>Código de retirada</p><div class="n" id="fCodigo"></div></div>
     <div id="fLista" class="card" style="text-align:center;font-size:1.15rem"></div>
+    <div class="bar" aria-hidden="true"><i id="fBar"></i></div>
     <button class="btn grande" id="fOk">Concluir</button>
   </section>
 </main>
+<footer class="foot" id="foot" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></footer>
 <button class="sair" id="sair" title="Toque 5 vezes para sair do totem" style="display:none">sair</button>
 
 <script src="config.js"></script>
@@ -206,27 +237,20 @@ main{z-index:1}
 (function(){
 'use strict';
 const K = Kids, $ = (id)=>document.getElementById(id);
-let config = K.CONFIG_PADRAO, familia = null, idle = null, entradaBuf = '';
+let config = K.CONFIG_PADRAO, familia = null, idle = null, entradaBuf = '', t0 = 0, recem = false;
 
 function ir(nome){
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id==='v-'+nome));
   clearTimeout(idle);
-  document.body.classList.toggle('sem-fundo', nome==='home'||nome==='final');
+  document.body.classList.toggle('hero-on', nome==='home'||nome==='final');
+  if(nome==='codigo') t0=Date.now();
   if(nome==='home'){ entradaBuf=''; atualizaDisplay(); familia=null; }
   if(nome==='codigo'){ entradaBuf=''; atualizaDisplay(); msg('kMsg'); }
   if(nome==='cadastro'){ iniciaCadastro(); }
   if(nome!=='home'&&nome!=='login'&&nome!=='final') idle=setTimeout(()=>ir('home'), 120000);
   if(nome==='final') idle=setTimeout(()=>ir('home'), 25000);
   window.scrollTo(0,0);
-  requestAnimationFrame(centraSol);
 }
-/* o centro dos raios de sol acompanha a logo, em qualquer altura de tela */
-function centraSol(){
-  const img=document.querySelector('.view.on .brand-logo'); if(!img) return;
-  const r=img.getBoundingClientRect(); document.body.style.setProperty('--sun-y',Math.round(r.top+r.height/2)+'px');
-}
-addEventListener('resize',centraSol);
-document.querySelectorAll('.brand-logo').forEach(i=>i.addEventListener('load',centraSol));
 function msg(id, texto){ const e=$(id); e.textContent=texto||''; e.classList.toggle('on', !!texto); }
 document.addEventListener('click', e=>{
   const b=e.target.closest('[data-go]'); if(b) ir(b.dataset.go);
@@ -273,10 +297,22 @@ function novoKidForm(){
   w.querySelector('.rm').onclick=()=>{ if($('kids').children.length>1) w.remove(); };
   $('kids').appendChild(w);
 }
-function iniciaCadastro(){
-  ['cNome','cTel'].forEach(i=>$(i).value=''); $('cCons').checked=false; msg('cMsg');
-  $('kids').innerHTML=''; novoKidForm();
+function passo(n){
+  $('cad1').hidden=n!==1; $('cad2').hidden=n!==2;
+  $('sp1').className=n===1?'on':'ok'; $('sp2').className=n===2?'on':'';
+  window.scrollTo(0,0);
 }
+function iniciaCadastro(){
+  ['cNome','cTel'].forEach(i=>$(i).value=''); $('cCons').checked=false; msg('cMsg'); msg('c1Msg');
+  $('kids').innerHTML=''; novoKidForm(); passo(1);
+}
+$('c1Ok').onclick=()=>{
+  msg('c1Msg');
+  if(!$('cNome').value.trim()){ msg('c1Msg','Informe seu nome.'); return; }
+  if(K.normalizaTelefone($('cTel').value).length<10){ msg('c1Msg','Informe o telefone com DDD.'); return; }
+  passo(2);
+};
+$('c2Voltar').onclick=()=>passo(1);
 $('addKid').onclick=novoKidForm;
 $('cOk').onclick=async ()=>{
   msg('cMsg');
@@ -296,7 +332,7 @@ $('cOk').onclick=async ()=>{
 /* ----- escolher e confirmar ----- */
 let selecionadas=new Set(), dentro=new Set();
 async function abrirFamilia(f, recemCadastrada){
-  familia=f; msg('eMsg');
+  familia=f; recem=!!recemCadastrada; msg('eMsg');
   const hoje=await K.db.getCheckinsDia(K.hoje());
   dentro=new Set(hoje.filter(c=>c.familiaId===f.id && !c.saida).map(c=>c.criancaId));
   selecionadas=new Set(f.criancas.filter(c=>!dentro.has(c.id)).map(c=>c.id));
@@ -326,7 +362,10 @@ $('eOk').onclick=async ()=>{
     K.imprimirEtiquetas(r.checkins, r.config);
     $('fCodigo').textContent=r.codigo;
     $('fLista').innerHTML=r.checkins.map(c=>`<div><b>${K.esc(c.nomeCrianca)}</b> ${K.chipSala(c.sala)}</div>`).join('');
+    const seg=t0&&!recem?Math.round((Date.now()-t0)/1000):0;
+    $('fTempo').hidden=!(seg>0&&seg<180); $('fTempo').textContent='Check-in feito em '+seg+' segundos';
     ir('final');
+    const bar=$('fBar'); bar.style.animation='none'; void bar.offsetWidth; bar.style.animation='';
   }catch(e){ msg('eMsg','Não foi possível fazer o check-in. Chame alguém da equipe.'); console.error(e); }
   finally{ $('eOk').disabled=!selecionadas.size; }
 };

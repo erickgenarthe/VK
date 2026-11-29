@@ -325,7 +325,7 @@
         <div class="qr">${qrs[c.id] ? `<img src="${qrs[c.id]}" alt="">` : ''}</div>
         <div class="main">
           <div class="top"><span class="brand">${marca}</span><span class="num">${esc(num(c))}</span></div>
-          <div class="name">${esc(c.nomeCrianca)}</div>
+          <div class="name" style="font-size:${c.nomeCrianca.length > 24 ? 11 : c.nomeCrianca.length > 18 ? 13 : 16}px">${esc(c.nomeCrianca)}</div>
           <div class="ar"><span class="area">${esc(c.sala)} · ${esc(idadeTexto(c.nascimento))}</span><span class="cod">${esc(c.codigo)}</span></div>
           ${c.alergias ? `<div class="tag">⚠ ALERGIA: ${esc(c.alergias)}</div>` : ''}
           <div class="foot"><span>${dataTxt}</span><span>Escaneie p/ dar saída</span></div>
@@ -363,7 +363,7 @@
       .ar { display: flex; justify-content: space-between; align-items: baseline; font-size: 10.5px; font-weight: 600; margin-top: 2px; color: #333 }
       .area { font-weight: 800; color: #7c2d91 }
       .cod { font: 800 13px "Courier New", monospace; letter-spacing: .5px; color: #000; border: 0.4mm solid #000; border-radius: 1mm; padding: 0 1.2mm }
-      .tag { font-size: 9px; font-weight: 800; color: #f26522; margin-top: 1mm }
+      .tag { font-size: 9px; font-weight: 800; color: #fff; background: #000; padding: 0.4mm 1.4mm; border-radius: 0.8mm; margin-top: 1mm; display: inline-block; max-width: 100% }
       .foot { display: flex; justify-content: space-between; font-size: 7px; color: #777; margin-top: 4px }
     </style></head><body>${criancas.concat(responsaveis).join('')}</body></html>`;
   }

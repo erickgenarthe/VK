@@ -256,7 +256,8 @@ function renderHoje(){
   dentro.forEach(c=>salas[c.sala]=(salas[c.sala]||0)+1);
   $('stats').innerHTML=`<div class="stat"><b>${dentro.length}</b><span>na sala agora</span></div>
     <div class="stat"><b>${checkinsHoje.length}</b><span>check-ins hoje</span></div>
-    <div class="stat"><b>${checkinsHoje.length-dentro.length}</b><span>já retiradas</span></div>`+
+    <div class="stat"><b>${checkinsHoje.length-dentro.length}</b><span>já retiradas</span></div>
+    <div class="stat"><b>${dentro.filter(c=>c.alergias).length}</b><span>com alergia na sala</span></div>`+
     Object.keys(salas).sort().map(s=>{const i=K.infoSala(s);return `<div class="stat sala" style="background:${i[0]};color:${i[1]};${i[2]?`--img:url('../assets/${i[2]}.png')`:''}"><b>${salas[s]}</b><span>${esc(s)}</span></div>`}).join('');
   const sel=$('hSala'), atual=sel.value;
   const todasSalas=[...new Set(checkinsHoje.map(c=>c.sala))].sort();
