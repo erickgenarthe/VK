@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#8b1a9c">
 <link rel="manifest" href="manifest.json">
-<title>Kids Check-in</title>
+<title>Videira Kids — Check-in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f5f1e8;--card:#fff;--ink:#1c2b2a;--mut:#5f6f6d;--pri:#0f766e;--pri-ink:#fff;--acc:#f59e0b;--err:#b91c1c;--line:#d9d2c1;--ok:#15803d}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:20px;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+body{background:var(--bg);color:var(--ink);font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:20px;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 input,textarea{-webkit-user-select:text;user-select:text}
 main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;max-width:760px;margin:0 auto}
 .view{display:none;width:100%;flex-direction:column;gap:18px;align-items:stretch}
@@ -22,27 +23,27 @@ p{margin:0;color:var(--mut)}
 .logo{font-size:3.5rem;text-align:center}
 .btn{font:inherit;font-weight:700;border:0;border-radius:18px;padding:22px 20px;min-height:72px;background:var(--pri);color:var(--pri-ink);cursor:pointer;width:100%}
 .btn:active{transform:scale(.98)}
-.btn.sec{background:#fff;color:var(--pri);border:3px solid var(--pri)}
+.btn.sec{background:var(--card);color:var(--pri);border:3px solid var(--pri)}
 .btn.link{background:transparent;color:var(--mut);min-height:48px;padding:8px;font-weight:600}
 .btn.acc{background:var(--acc);color:#1c1300}
 .btn:disabled{opacity:.5}
 .grande{font-size:1.5rem;padding:30px 20px}
 .card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px}
 label{display:block;font-weight:700;font-size:.9rem;margin-bottom:6px;color:var(--mut)}
-input[type=text],input[type=tel],input[type=email],input[type=password],input[type=date],textarea{font:inherit;width:100%;padding:16px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+input[type=text],input[type=tel],input[type=email],input[type=password],input[type=date],textarea{font:inherit;width:100%;padding:16px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
 input:focus,textarea:focus{outline:3px solid var(--pri);border-color:var(--pri)}
 textarea{resize:none;height:64px}
 .msg{padding:14px 16px;border-radius:14px;font-weight:600;display:none}
 .msg.on{display:block}
 .msg.err{background:#fee2e2;color:var(--err)}
 .msg.ok{background:#dcfce7;color:var(--ok)}
-.display{font-size:2.6rem;font-weight:800;letter-spacing:.2em;text-align:center;min-height:72px;padding:10px;border:3px solid var(--line);border-radius:18px;background:#fff;font-variant-numeric:tabular-nums;overflow:hidden}
+.display{font-size:2.6rem;font-weight:800;letter-spacing:.2em;text-align:center;min-height:72px;padding:10px;border:3px solid var(--line);border-radius:18px;background:var(--card);font-variant-numeric:tabular-nums;overflow:hidden}
 .display.vazio{color:#b8b19f;font-size:1.2rem;letter-spacing:0;display:flex;align-items:center;justify-content:center}
 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.keys button{font:inherit;font-size:2rem;font-weight:700;min-height:78px;border-radius:18px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.keys button{font:inherit;font-size:2rem;font-weight:700;min-height:78px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .keys button:active{background:#e8e2d2}
 .keys .ap{font-size:1.2rem;color:var(--err)}
-.crianca{display:flex;gap:14px;align-items:center;cursor:pointer;border:3px solid var(--line);background:#fff;border-radius:18px;padding:18px}
+.crianca{display:flex;gap:14px;align-items:center;cursor:pointer;border:3px solid var(--line);background:var(--card);border-radius:18px;padding:18px}
 .crianca.sel{border-color:var(--pri);background:#ecfdf5}
 .crianca.dentro{opacity:.6;cursor:default;background:#f1efe6}
 .crianca .box{width:40px;height:40px;border-radius:12px;border:3px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#fff;flex:none}
@@ -56,10 +57,37 @@ textarea{resize:none;height:64px}
 @media(max-width:560px){.row{grid-template-columns:1fr}}
 .cons{display:flex;gap:14px;align-items:flex-start;font-size:.9rem;color:var(--mut);line-height:1.35}
 .cons input{width:30px;height:30px;flex:none;margin-top:2px;accent-color:var(--pri)}
-.codebox{text-align:center;background:#fff;border:3px dashed var(--acc);border-radius:20px;padding:18px}
+.codebox{text-align:center;background:var(--card);border:3px dashed var(--acc);border-radius:20px;padding:18px}
 .codebox .n{font-size:4.5rem;font-weight:900;letter-spacing:.12em;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.1}
 .banner{background:#fef3c7;color:#92400e;font-size:.8rem;font-weight:700;text-align:center;padding:6px;position:fixed;top:0;left:0;right:0}
 .sair{position:fixed;right:8px;bottom:8px;opacity:.25;font-size:.8rem;background:none;border:0;color:var(--ink);padding:10px}
+
+:root{--bg:#f9f9f7;--card:#fcfcfb;--ink:#0b0b0b;--mut:#52514e;--line:rgba(11,11,11,.14);--pri:#8b1a9c;--pri-ink:#fff;--acc:#fab219;--acc-ink:#241a00;--blue:#38b6ff;--teal:#00c2a8;--err:#d03b3b;--ok:#0ca30c;--tint:#f4e8f6;--shadow:0 8px 18px -10px rgba(0,0,0,.25),0 1px 3px rgba(0,0,0,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0d0d;--card:#1a1a19;--ink:#fff;--mut:#c3c2b7;--line:rgba(255,255,255,.16);--pri:#b44bc6;--acc:#c98500;--acc-ink:#1a1200;--tint:#2a1630}}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(assets/logo.png) no-repeat center 46%/min(70vw,640px);opacity:.08;pointer-events:none}
+@media (prefers-color-scheme:dark){body::before{opacity:.14}}
+h1,h2,h3,.btn,.display,.keys button,.n,.step,.stat b{font-family:"Fredoka","Nunito",system-ui,sans-serif}
+.sala{display:inline-block;font-size:.72rem;font-weight:800;padding:2px 10px;border-radius:99px;margin-right:4px;vertical-align:middle}
+
+main{position:relative}
+body.sem-fundo::before{display:none}
+.btn{border-radius:22px;box-shadow:var(--shadow)}
+.btn.link{box-shadow:none}
+.card,.codebox,.kid-form{border-radius:26px;box-shadow:var(--shadow)}
+.crianca{border-radius:24px;box-shadow:var(--shadow)}
+.crianca.sel{background:var(--tint)}
+.crianca.dentro{background:var(--card)}
+.banner{background:var(--acc);color:var(--acc-ink);font-size:.9rem;padding:8px;font-family:"Fredoka",sans-serif}
+.brand-logo{display:block;margin:0 auto;width:min(46vw,250px);height:auto}
+.opt{font:inherit;display:flex;align-items:center;gap:18px;text-align:left;width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:26px;padding:22px 24px;box-shadow:var(--shadow);cursor:pointer;min-height:104px}
+.opt:active{transform:scale(.98)}
+.opt b{font-family:"Fredoka",sans-serif;font-size:1.55rem;font-weight:600;display:block}
+.opt small{color:var(--mut);font-size:1rem;font-weight:700}
+.opt .stp{width:48px;height:48px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font:700 1.4rem "Fredoka",sans-serif;background:var(--blue);color:#012a3a}
+.opt.b .stp{background:var(--acc);color:var(--acc-ink)}
+.tag{background:var(--acc);color:var(--acc-ink)}
+.msg.err{background:#fde4e4;color:#a11d1d}
+@media (prefers-color-scheme:dark){.msg.err{background:#3b1414;color:#ffb4b4}.msg.ok{background:#12301a;color:#9be3a8}}
 </style>
 </head>
 <body>
@@ -81,11 +109,11 @@ textarea{resize:none;height:64px}
 
   <!-- Início -->
   <section class="view" id="v-home">
-    <div class="logo">🧸</div>
-    <h1 id="hTitulo">Bem-vindos!</h1>
-    <p class="center" id="hSub">Check-in das crianças</p>
-    <button class="btn grande" data-go="codigo">Já tenho cadastro</button>
-    <button class="btn sec grande" data-go="cadastro">Primeira vez aqui</button>
+    <img class="brand-logo" src="assets/logo.png" alt="Videira Kids">
+    <h1 id="hTitulo">Bem-vindo ao Videira Kids!</h1>
+    <p class="center" id="hSub">Deixe seu pequeno pronto para Viver, Amar, Servir e Se Divertir na igreja!</p>
+    <button class="opt" data-go="codigo"><span class="stp">1</span><span><b>Já tenho cadastro</b><small>Use seu código rápido ou telefone</small></span></button>
+    <button class="opt b" data-go="cadastro"><span class="stp">2</span><span><b>Primeira vez aqui</b><small>Cadastro rápido, só uma vez</small></span></button>
   </section>
 
   <!-- Código / telefone -->
@@ -132,11 +160,11 @@ textarea{resize:none;height:64px}
 
   <!-- Final -->
   <section class="view" id="v-final">
-    <div class="logo">✅</div>
+    <img class="brand-logo" src="assets/logo.png" alt="" style="width:min(32vw,170px)">
     <h1>Tudo certo!</h1>
     <p class="center">Pegue as etiquetas na impressora. Cole a da criança na roupa e guarde a sua para a retirada.</p>
     <div class="codebox"><p>Código de retirada</p><div class="n" id="fCodigo"></div></div>
-    <div id="fLista" class="card"></div>
+    <div id="fLista" class="card" style="text-align:center;font-size:1.15rem"></div>
     <button class="btn grande" id="fOk">Concluir</button>
   </section>
 </main>
@@ -153,6 +181,7 @@ let config = K.CONFIG_PADRAO, familia = null, idle = null, entradaBuf = '';
 function ir(nome){
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id==='v-'+nome));
   clearTimeout(idle);
+  document.body.classList.toggle('sem-fundo', nome==='home'||nome==='final');
   if(nome==='home'){ entradaBuf=''; atualizaDisplay(); familia=null; }
   if(nome==='codigo'){ entradaBuf=''; atualizaDisplay(); msg('kMsg'); }
   if(nome==='cadastro'){ iniciaCadastro(); }
@@ -244,7 +273,7 @@ function renderCriancas(){
     const jaDentro=dentro.has(c.id), sel=selecionadas.has(c.id);
     const d=document.createElement('div');
     d.className='crianca'+(sel?' sel':'')+(jaDentro?' dentro':'');
-    d.innerHTML=`<div class="box">${sel?'✓':''}</div><div><b>${K.esc(c.nome)}</b><small>${K.esc(K.idadeTexto(c.nascimento))} · ${K.esc(K.salaPara(c,config))}</small>${jaDentro?'<span class="tag">Já está na sala</span>':''}${c.alergias?`<span class="tag">⚠ ${K.esc(c.alergias)}</span>`:''}</div>`;
+    d.innerHTML=`<div class="box">${sel?'✓':''}</div><div><b>${K.esc(c.nome)}</b><small>${K.esc(K.idadeTexto(c.nascimento))} · ${K.chipSala(K.salaPara(c,config))}</small>${jaDentro?'<span class="tag">Já está na sala</span>':''}${c.alergias?`<span class="tag">⚠ ${K.esc(c.alergias)}</span>`:''}</div>`;
     if(!jaDentro) d.onclick=()=>{ selecionadas.has(c.id)?selecionadas.delete(c.id):selecionadas.add(c.id); renderCriancas(); };
     box.appendChild(d);
   });
@@ -258,7 +287,7 @@ $('eOk').onclick=async ()=>{
     if(!r.checkins.length){ msg('eMsg','Essas crianças já estão na sala.'); return; }
     K.imprimirEtiquetas(r.checkins, r.config);
     $('fCodigo').textContent=r.codigo;
-    $('fLista').innerHTML=r.checkins.map(c=>`<div><b>${K.esc(c.nomeCrianca)}</b> — ${K.esc(c.sala)}</div>`).join('');
+    $('fLista').innerHTML=r.checkins.map(c=>`<div><b>${K.esc(c.nomeCrianca)}</b> ${K.chipSala(c.sala)}</div>`).join('');
     ir('final');
   }catch(e){ msg('eMsg','Não foi possível fazer o check-in. Chame alguém da equipe.'); console.error(e); }
   finally{ $('eOk').disabled=!selecionadas.size; }
@@ -283,8 +312,6 @@ K.pronto.then(()=>{
     $('sair').style.display=K.DEMO?'none':'block';
     try{
       config=await K.db.getConfig();
-      $('hTitulo').textContent='Bem-vindos à '+config.nomeIgreja+'!';
-      $('hSub').textContent=config.nomeEvento+' · check-in das crianças';
     }catch(e){ console.error(e); }
     ir('home');
   });

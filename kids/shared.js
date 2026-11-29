@@ -13,11 +13,13 @@
     nomeIgreja: 'Videira',
     nomeEvento: 'VIDEIRA KIDS', // marca impressa na etiqueta
     etiqueta: { larguraMm: 90, alturaMm: 29 }, // mesmo modelo do check-in de voluntários (paisagem)
+    // Salas do painel. As faixas de idade são uma SUGESTÃO (ordem do Ninho ao Connect): ajuste em Ajustes.
     salas: [
-      { nome: 'Berçário', de: 0, ate: 2 },
-      { nome: 'Maternal', de: 3, ate: 4 },
-      { nome: 'Kids', de: 5, ate: 8 },
-      { nome: 'Pré-adolescentes', de: 9, ate: 12 },
+      { nome: 'Ninho', de: 0, ate: 1 },
+      { nome: 'Arca', de: 2, ate: 3 },
+      { nome: 'Reino', de: 4, ate: 5 },
+      { nome: 'Safári', de: 6, ate: 8 },
+      { nome: 'Connect', de: 9, ate: 12 },
     ],
   };
 
@@ -63,6 +65,19 @@
     const n = new Date(nasc + 'T00:00:00');
     const meses = Math.max((ref.getFullYear() - n.getFullYear()) * 12 + ref.getMonth() - n.getMonth() - (ref.getDate() < n.getDate() ? 1 : 0), 0);
     return meses === 1 ? '1 mês' : `${meses} meses`;
+  }
+
+  // cores das salas = as do painel de check-in
+  const SALAS_COR = {
+    ninho: ['#f3816e', '#fff', 'ninho'], arca: ['#6aabe4', '#fff', 'arca'], reino: ['#f9cf00', '#241a00', 'reino'],
+    safari: ['#00ac69', '#fff', 'safari'], connect: ['#8b1a9c', '#fff', 'connect'],
+  };
+  function infoSala(nome) {
+    return SALAS_COR[semAcento(nome).trim()] || ['#898781', '#fff', ''];
+  }
+  function chipSala(nome) {
+    const [bg, fg] = infoSala(nome);
+    return `<span class="sala" style="background:${bg};color:${fg}">${esc(nome)}</span>`;
   }
 
   function salaPara(crianca, config) {
@@ -362,7 +377,7 @@
   global.Kids = {
     DEMO, db, pronto, CONFIG_PADRAO,
     uid, hoje, hora, soDigitos, normalizaTelefone, formataTelefone, esc, semAcento, primeiroNome,
-    idadeAnos, idadeTexto, salaPara, codigoRetirada,
+    idadeAnos, idadeTexto, salaPara, infoSala, chipSala, codigoRetirada,
     validaFamilia, registrarFamilia, fazerCheckin, fazerCheckout,
     htmlEtiquetas, imprimirEtiquetas, qrDataUrl, urlSaida, codigoRapidoLivre,
   };
