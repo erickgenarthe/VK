@@ -328,7 +328,7 @@ $('lBtn').onclick=async ()=>{
 };
 let toques=0, tt=null;
 $('sair').onclick=()=>{ toques++; clearTimeout(tt); tt=setTimeout(()=>toques=0,2500);
-  if(toques>=5){ toques=0; if(confirm('Desconectar este totem?')) K.db.signOut(); } };
+  if(toques>=5){ toques=0; K.confirma('Desconectar este totem?').then(ok=>{ if(ok) K.db.signOut(); }); } };
 
 /* ----- início ----- */
 K.pronto.then(()=>{

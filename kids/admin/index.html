@@ -292,7 +292,7 @@ async function confirmaSaida(forcar){
 }
 $('oOk').onclick=()=>confirmaSaida(false);
 $('oCodigo').addEventListener('keydown',e=>{ if(e.key==='Enter') confirmaSaida(false); });
-$('oForcar').onclick=()=>{ if(confirm('Liberar sem conferir o código? Use só se o responsável perdeu a etiqueta e você confirmou quem é.')) confirmaSaida(true); };
+$('oForcar').onclick=async()=>{ if(await K.confirma('Liberar sem conferir o código? Use só se o responsável perdeu a etiqueta e você confirmou quem é.')) confirmaSaida(true); };
 $('oCancel').onclick=()=>$('dOut').close();
 
 /* QR da etiqueta abre ?saida=<id>: já cai na confirmação de saída */
@@ -300,8 +300,8 @@ let idQR=new URLSearchParams(location.search).get('saida');
 function abreSaidaPorQR(){
   if(!idQR) return;
   const c=checkinsHoje.find(x=>x.id===idQR); const id=idQR; idQR=null; history.replaceState(null,'',location.pathname);
-  if(!c){ alert('Check-in não encontrado hoje (etiqueta de outro dia?).'); return; }
-  if(c.saida){ alert(c.nomeCrianca+' já teve a saída registrada às '+K.hora(c.saida)+'.'); return; }
+  if(!c){ K.avisa('Check-in não encontrado hoje (etiqueta de outro dia?).'); return; }
+  if(c.saida){ K.avisa(c.nomeCrianca+' já teve a saída registrada às '+K.hora(c.saida)+'.'); return; }
   abrirSaida(c);
 }
 
@@ -402,7 +402,7 @@ $('dSave').onclick=async()=>{
   }catch(e){ msg('dMsg',e.codigo==='DUPLICADO'?'Esse telefone já tem cadastro.':e.message); }
 };
 $('dDel').onclick=async()=>{
-  if(!confirm(`Excluir a família de ${editando.responsavel} e todas as crianças? Isso não pode ser desfeito.`)) return;
+  if(!(await K.confirma(`Excluir a família de ${editando.responsavel} e todas as crianças? Isso não pode ser desfeito.`))) return;
   await K.db.deleteFamilia(editando.id); $('dFam').close();
 };
 
@@ -452,7 +452,7 @@ $('aTeste').onclick=()=>{
     sala:'Kids',responsavel:'Responsável Exemplo',telefone:'11999990000',codigo:'AB7K',seq:1};
   K.imprimirEtiquetas([c],{nomeIgreja:$('aIgreja').value,nomeEvento:$('aEvento').value,etiqueta:{larguraMm:+$('aLarg').value||90,alturaMm:+$('aAlt').value||29}});
 };
-$('aLimpar').onclick=async()=>{ if(confirm('Apagar TODOS os dados de demonstração?')){ await K.db.limparTudo(); location.reload(); } };
+$('aLimpar').onclick=async()=>{ if(await K.confirma('Apagar TODOS os dados de demonstração?')){ await K.db.limparTudo(); location.reload(); } };
 
 /* ----- login / início ----- */
 $('lBtn').onclick=async()=>{ msg('lMsg'); try{ await K.db.signIn($('lEmail').value.trim(),$('lSenha').value); }catch(e){ msg('lMsg','E-mail ou senha incorretos.'); } };

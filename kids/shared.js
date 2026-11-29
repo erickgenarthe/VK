@@ -3,7 +3,7 @@
    preenchido; caso contrário usa localStorage (modo demonstração). */
 (function (global) {
   'use strict';
-  const BASE_ADMIN = new URL('admin/', document.currentScript.src).href;
+  const BASE_ADMIN = new URL('admin/index.html', document.currentScript.src).href;
 
   const CFG = global.KIDS_FIREBASE || {};
   const FIREBASE_OK = !!CFG.apiKey && !/^COLE_AQUI/.test(CFG.apiKey);
@@ -399,8 +399,33 @@
     document.body.appendChild(f);
   }
 
+  /* ---------- diálogo próprio (confirm/alert nativos não funcionam em quiosque nem em página embutida) ---------- */
+  function dialogo(msg, comCancelar) {
+    return new Promise((resolve) => {
+      const o = document.createElement('div');
+      o.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(43,18,51,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+      const b = document.createElement('div');
+      b.style.cssText = 'background:#fffdf8;color:#2b1233;border-radius:20px;padding:20px;max-width:420px;width:100%;font:600 16px Nunito,system-ui,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.4)';
+      const p = document.createElement('p'); p.style.cssText = 'margin:0 0 16px;line-height:1.4'; p.textContent = msg;
+      const r = document.createElement('div'); r.style.cssText = 'display:flex;gap:10px;justify-content:flex-end';
+      const mk = (txt, ok, prim) => {
+        const x = document.createElement('button'); x.type = 'button'; x.textContent = txt;
+        x.style.cssText = 'font:800 15px "Baloo 2",Nunito,sans-serif;border-radius:12px;padding:10px 18px;cursor:pointer;border:2px solid #8b1a9c;' + (prim ? 'background:#8b1a9c;color:#fff' : 'background:#fffdf8;color:#8b1a9c');
+        x.onclick = () => { o.remove(); resolve(ok); }; return x;
+      };
+      if (comCancelar) r.appendChild(mk('Cancelar', false, false));
+      r.appendChild(mk('OK', true, true));
+      b.append(p, r); o.appendChild(b);
+      // dentro do <dialog> aberto (camada superior), senao o aviso ficaria escondido atras dele
+      const abertos = document.querySelectorAll('dialog[open]');
+      (abertos.length ? abertos[abertos.length - 1] : document.body).appendChild(o);
+    });
+  }
+  const confirma = (msg) => dialogo(msg, true);
+  const avisa = (msg) => dialogo(msg, false);
+
   global.Kids = {
-    DEMO, db, pronto, CONFIG_PADRAO,
+    DEMO, db, pronto, CONFIG_PADRAO, confirma, avisa,
     uid, hoje, hora, soDigitos, normalizaTelefone, formataTelefone, esc, semAcento, primeiroNome,
     idadeAnos, idadeTexto, salaPara, infoSala, chipSala, codigoRetirada,
     validaFamilia, registrarFamilia, fazerCheckin, fazerCheckout,

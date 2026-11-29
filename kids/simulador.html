@@ -54,11 +54,11 @@ K.pronto.then(tabela);
 K.db.watchFamilias(tabela);
 function recarrega(){ document.getElementById('fTotem').contentWindow.location.reload(); document.getElementById('fAdmin').contentWindow.location.reload(); }
 document.getElementById('bReset').onclick=async()=>{
-  if(!confirm('Apagar tudo e voltar às famílias fictícias originais?')) return;
+  if(!(await K.confirma('Apagar tudo e voltar às famílias fictícias originais?'))) return;
   await K.db.limparTudo(); localStorage.setItem('kids:simulador','1'); location.reload();
 };
-document.getElementById('bLimpaDia').onclick=()=>{
-  if(!confirm('Apagar os check-ins de hoje (as famílias continuam)?')) return;
+document.getElementById('bLimpaDia').onclick=async()=>{
+  if(!(await K.confirma('Apagar os check-ins de hoje (as famílias continuam)?'))) return;
   localStorage.removeItem('kids:checkins'); recarrega();
 };
 </script>
