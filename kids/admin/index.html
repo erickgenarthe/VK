@@ -64,8 +64,6 @@ dialog h2{margin-top:0}
 
 :root{--bg:#f6f1e7;--card:#fffdf8;--ink:#2b1233;--mut:#74307f;--line:rgba(80,30,90,.18);--pri:#8b1a9c;--pri-ink:#fff;--acc:#f9cf00;--acc-ink:#3a2a00;--blue:#6aabe4;--teal:#00ac69;--coral:#f3816e;--err:#c0392b;--ok:#0b8a3a;--tint:#f2e3f5;--shadow:0 8px 18px -10px rgba(60,10,70,.35),0 1px 3px rgba(60,10,70,.1)}
 @media (prefers-color-scheme:dark){:root{--bg:#1a0f1e;--card:#271730;--ink:#fff7ff;--mut:#d9b8e0;--line:rgba(255,255,255,.18);--pri:#b44bc6;--acc:#f9cf00;--acc-ink:#2a1f00;--tint:#3a1f45}}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(../assets/logo.png) no-repeat center 46%/min(70vw,640px);opacity:.08;pointer-events:none}
-@media (prefers-color-scheme:dark){body::before{opacity:.14}}
 h1,h2,h3,.btn,.display,.keys button,.n,.step,.stat b{font-family:"Fredoka","Nunito",system-ui,sans-serif}
 .sala{display:inline-block;font-size:.72rem;font-weight:800;padding:2px 10px;border-radius:99px;margin-right:4px;vertical-align:middle}
 
@@ -103,6 +101,14 @@ nav button.on{color:var(--pri);border-color:var(--acc)}
 .stat.sala{border-radius:26px}
 .item{border-radius:22px}
 .pill{background:var(--tint);color:var(--pri)}
+.btn.wa{background:#0f7b6c;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.wa svg{width:16px;height:16px;fill:currentColor;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.chip{font:700 .9rem "Nunito",sans-serif;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 14px;cursor:pointer}
+.chip.on{border-color:var(--pri);background:var(--tint);color:var(--pri)}
+textarea#waMsg{min-height:110px;resize:vertical}
+.pill.ch{background:#d9f3ee;color:#0b5c51}
+@media (prefers-color-scheme:dark){.pill.ch{background:#0f3a34;color:#9be3d6}}
 </style>
 </head>
 <body>
@@ -220,6 +226,21 @@ nav button.on{color:var(--pri);border-color:var(--acc)}
   </div>
 </dialog>
 
+<!-- modal chamar responsável (WhatsApp) -->
+<dialog id="dWa">
+  <h2>Chamar responsável</h2>
+  <p style="margin:0 0 8px"><b id="waNome"></b><br><small id="waCrianca" style="color:var(--mut)"></small></p>
+  <label>Motivo</label>
+  <div class="chips" id="waMotivos"></div>
+  <label for="waMsg">Mensagem (pode editar)</label>
+  <textarea id="waMsg"></textarea>
+  <p style="font-size:.82rem;color:var(--mut);margin:8px 0 0">Abre o WhatsApp com a mensagem pronta; é só tocar em enviar. O horário fica registrado na criança.</p>
+  <div class="bar" style="margin:14px 0 0;justify-content:flex-end">
+    <button class="btn sec" id="waCancel">Cancelar</button>
+    <a class="btn wa" id="waLink" target="_blank" rel="noopener">Abrir no WhatsApp</a>
+  </div>
+</dialog>
+
 <!-- modal saída -->
 <dialog id="dOut">
   <h2>Saída de <span id="oNome"></span></h2>
@@ -270,19 +291,59 @@ function renderHoje(){
     <div class="item ${c.saida?'saiu':''}">
       <div class="info"><b>${esc(c.nomeCrianca)}</b> ${K.chipSala(c.sala)}${c.alergias?`<span class="pill al">⚠ ${esc(c.alergias)}</span>`:''}
         <small>${esc(K.idadeTexto(c.nascimento))} · ${esc(c.responsavel)} · ${esc(K.formataTelefone(c.telefone))}</small>
-        <small>Entrada ${K.hora(c.entrada)}${c.saida?' · Saída '+K.hora(c.saida):''}</small></div>
+        <small>Entrada ${K.hora(c.entrada)}${c.saida?' · Saída '+K.hora(c.saida):''}${c.chamados&&c.chamados.length?` <span class="pill ch">responsável chamado às ${K.hora(c.chamados[c.chamados.length-1].ts)}${c.chamados.length>1?' ('+c.chamados.length+'x)':''}</span>`:''}</small></div>
       <span class="pill cod">${esc(c.codigo)}</span>
       <div class="acoes">
-        ${c.saida?'':`<button class="btn sm" data-out="${c.id}">Saída</button>`}
+        ${c.saida?'':`<button class="btn wa sm" data-wa="${c.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.200zm4.500-6.100c-.2-.1-1.500-.7-1.700-.8s-.4-.1-.6.100l-.8 1c-.1.200-.3.200-.5.100a6.700 6.700 0 0 1-3.300-2.900c-.2-.4.200-.4.700-1.300.1-.2 0-.3 0-.5l-.8-1.900c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.300 3 3 0 0 0-.9 2.200 5.200 5.200 0 0 0 1.100 2.800 11.900 11.900 0 0 0 4.600 4c1.700.7 2.400.8 3.200.7a2.700 2.700 0 0 0 1.800-1.300c.2-.5.2-.9.200-1.300s-.2-.2-.4-.3z"/></svg>Chamar</button><button class="btn sm" data-out="${c.id}">Saída</button>`}
         <button class="btn sec sm" data-print="${c.id}">Etiqueta</button>
       </div></div>`).join(''):'<div class="vazio">Nenhuma criança para mostrar.</div>';
 }
 ['hBusca','hSala','hSaiu'].forEach(i=>$(i).addEventListener('input',renderHoje));
 $('hLista').onclick=(e)=>{
-  const o=e.target.closest('[data-out]'), p=e.target.closest('[data-print]');
+  const o=e.target.closest('[data-out]'), p=e.target.closest('[data-print]'), w=e.target.closest('[data-wa]');
+  if(w) abrirWa(checkinsHoje.find(c=>c.id===w.dataset.wa));
   if(o) abrirSaida(checkinsHoje.find(c=>c.id===o.dataset.out));
   if(p){ const c=checkinsHoje.find(x=>x.id===p.dataset.print); if(c) K.imprimirEtiquetas([c],config); }
 };
+
+/* ----- chamar responsável pelo WhatsApp ----- */
+const MOTIVOS=[
+  {id:'sala',nome:'Precisa de você na sala',txt:'{c} está precisando de você. Pode vir até a sala {s}, por favor?'},
+  {id:'febre',nome:'Mal-estar ou febre',txt:'{c} não está se sentindo bem e pode estar com febre. Pode vir até a sala {s}, por favor?'},
+  {id:'fralda',nome:'Troca de fralda',txt:'{c} precisa de uma troca de fralda. Pode vir até a sala {s}, por favor?'},
+  {id:'machucou',nome:'Pequeno machucado',txt:'Houve um pequeno machucado com {c} e a equipe já está cuidando. Pode vir até a sala {s}, por favor?'},
+  {id:'fim',nome:'Hora de retirar',txt:'A atividade de {s} está terminando. Pode vir retirar {c}? Leve a etiqueta de retirada.'},
+  {id:'outro',nome:'Outro motivo',txt:''},
+];
+let chamando=null, motivoSel='sala';
+const titulo=(s)=>String(s||'').toLowerCase().replace(/(^|\s)\S/g,(x)=>x.toUpperCase());
+function msgWa(){
+  const m=MOTIVOS.find(x=>x.id===motivoSel), c=chamando;
+  const corpo=m.txt.replace('{c}',c.nomeCrianca.split(/\s+/)[0]).replace('{s}',c.sala);
+  return `Olá, ${K.primeiroNome(c.responsavel)}! Aqui é da equipe do ${titulo(config.nomeEvento)}. `+corpo;
+}
+function linkWa(){
+  const tel=K.normalizaTelefone(chamando.telefone);
+  $('waLink').href=`https://wa.me/55${tel}?text=${encodeURIComponent($('waMsg').value)}`;
+  $('waLink').style.pointerEvents=tel.length>=10?'':'none'; $('waLink').style.opacity=tel.length>=10?'':'.5';
+}
+function abrirWa(c){
+  if(!c) return; chamando=c; motivoSel='sala';
+  $('waNome').textContent=c.responsavel+' · '+K.formataTelefone(c.telefone);
+  $('waCrianca').textContent=c.nomeCrianca+' · '+c.sala;
+  $('waMotivos').innerHTML=MOTIVOS.map(m=>`<button type="button" class="chip${m.id===motivoSel?' on':''}" data-mot="${m.id}">${esc(m.nome)}</button>`).join('');
+  $('waMsg').value=msgWa(); linkWa(); $('dWa').showModal();
+}
+$('waMotivos').onclick=(e)=>{ const b=e.target.closest('[data-mot]'); if(!b) return; motivoSel=b.dataset.mot;
+  document.querySelectorAll('#waMotivos .chip').forEach(x=>x.classList.toggle('on',x===b));
+  $('waMsg').value=msgWa(); linkWa(); if(motivoSel==='outro') $('waMsg').focus(); };
+$('waMsg').addEventListener('input',linkWa);
+$('waCancel').onclick=()=>$('dWa').close();
+$('waLink').addEventListener('click',()=>{
+  const c=chamando; if(!c) return;
+  K.db.updateCheckin(c.id,{chamados:(c.chamados||[]).concat([{ts:new Date().toISOString(),motivo:motivoSel}])}).catch(()=>{});
+  setTimeout(()=>$('dWa').close(),300);
+});
 
 /* ----- saída ----- */
 let saindo=null;

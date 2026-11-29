@@ -45,6 +45,7 @@ Sem login com senha e sem aplicativo para baixar.
 - **Hoje:** quem está na sala agora, por sala, com busca. **Saída** exige o
   código da etiqueta (dá para liberar sem código, com confirmação).
   Reimprime etiqueta.
+- **Chamar no WhatsApp:** botão em cada criança presente. Escolha o motivo (precisa de você, febre, fralda, machucado, hora de retirar, outro), edite a mensagem e abra o WhatsApp do responsável. O horário do chamado fica registrado. É um link `wa.me`: a equipe toca em enviar; envio automático exigiria a API oficial do WhatsApp Business.
 - **Check-in rápido:** busca por nome da criança/responsável, telefone ou
   código rápido, e faz o check-in + etiqueta no balcão. Também cadastra família.
 - **Famílias:** editar, adicionar/remover criança, ajustar sala manualmente,
