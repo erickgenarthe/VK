@@ -58,13 +58,20 @@ de exemplo: telefone `11999990000` ou código `1234`.
 6. No tablet, abra o totem e entre **uma vez** com a conta do totem; o aparelho
    fica conectado (5 toques no "sair" discreto do canto desconectam).
 
-## Impressora de etiquetas
+## Etiquetas (mesmo modelo do check-in de voluntários do VK)
 
-A impressão sai pelo navegador, no tamanho definido em Ajustes (padrão
-**62 × 100 mm**, rolo DK-11202 da Brother QL). Para imprimir **sem janela de
-confirmação** no tablet/PC do totem, abra o Chrome com `--kiosk-printing` e
-deixe a impressora de etiquetas como padrão. Use "Imprimir etiqueta de teste"
-nos Ajustes para acertar o tamanho antes do primeiro culto.
+Tamanho **90 × 29 mm em paisagem** (rolo Brother DK-11201), igual ao projeto do
+VK: QR à esquerda, marca "VIDEIRA KIDS" e nº do dia (`#001`), nome em Baloo 2,
+sala · idade, alergia em laranja e rodapé "Escaneie p/ dar saída".
+
+- **Etiqueta da criança:** o QR abre o admin direto na confirmação de saída
+  (`admin/?saida=…`). O código de 4 caracteres também aparece no quadradinho.
+- **Etiqueta do responsável:** código de retirada grande + nomes das crianças.
+- A impressão sai pelo navegador. Para imprimir **sem janela de confirmação**,
+  abra o Chrome com `--kiosk-printing` e deixe a impressora de etiquetas como
+  padrão. Marca e tamanho mudam em Ajustes; use "Imprimir etiqueta de teste".
+- O QR usa a mesma biblioteca do VK (qrcodejs, via cdnjs). Sem internet a
+  etiqueta sai sem QR, mas com o código de retirada.
 
 ## Cuidados com dados de crianças
 
@@ -72,6 +79,6 @@ nos Ajustes para acertar o tamanho antes do primeiro culto.
 - O consentimento é registrado no cadastro (campo `consentimento`).
 - Telefone e código rápido identificam a família no totem: deixe o totem em
   local visível para a equipe.
-- Limites desta versão: sem QR code, sem notificação ao responsável e sem
+- Limites desta versão: sem notificação ao responsável e sem
   funcionamento offline completo (o Firebase guarda cópia local e sincroniza
   quando a rede volta).

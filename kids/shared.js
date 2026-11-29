@@ -3,15 +3,16 @@
    preenchido; caso contrário usa localStorage (modo demonstração). */
 (function (global) {
   'use strict';
+  const BASE_ADMIN = new URL('admin/', document.currentScript.src).href;
 
   const CFG = global.KIDS_FIREBASE || {};
   const FIREBASE_OK = !!CFG.apiKey && !/^COLE_AQUI/.test(CFG.apiKey);
   const DEMO = !FIREBASE_OK;
 
   const CONFIG_PADRAO = {
-    nomeIgreja: 'Minha Igreja',
-    nomeEvento: 'Culto Kids',
-    etiqueta: { larguraMm: 62, alturaMm: 100 },
+    nomeIgreja: 'Videira',
+    nomeEvento: 'VIDEIRA KIDS', // marca impressa na etiqueta
+    etiqueta: { larguraMm: 90, alturaMm: 29 }, // mesmo modelo do check-in de voluntários (paisagem)
     salas: [
       { nome: 'Berçário', de: 0, ate: 2 },
       { nome: 'Maternal', de: 3, ate: 4 },
@@ -239,10 +240,11 @@
       do { codigo = codigoRetirada(); } while (usados.has(codigo));
     }
     const jaDentro = new Set(daFamilia.map((c) => c.criancaId));
+    let seq = existentes.reduce((m, c) => Math.max(m, c.seq || 0), 0);
     const novos = familia.criancas
       .filter((c) => criancaIds.includes(c.id) && !jaDentro.has(c.id))
       .map((c) => ({
-        id: uid(), dia, familiaId: familia.id, criancaId: c.id,
+        id: uid(), dia, seq: ++seq, familiaId: familia.id, criancaId: c.id,
         nomeCrianca: c.nome, nascimento: c.nascimento,
         alergias: c.alergias || '', obs: c.obs || '', sala: salaPara(c, config),
         responsavel: familia.responsavel, telefone: familia.telefone,
@@ -259,24 +261,50 @@
     await db.updateCheckin(checkin.id, { saida: new Date().toISOString() });
   }
 
-  /* ---------- etiquetas ---------- */
-  function htmlEtiquetas(checkins, config) {
+  /* ---------- etiquetas ----------
+     Mesmo modelo da etiqueta do check-in de voluntários (VK): 90 x 29 mm em
+     paisagem, QR à esquerda, marca + nº do dia, nome em Baloo 2, sala/idade,
+     rodapé "Escaneie p/ dar saída". O QR abre o admin direto na saída. */
+  let qrLib = null;
+  function carregaQR() {
+    if (global.QRCode) return Promise.resolve();
+    if (!qrLib) qrLib = carregaScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js');
+    return qrLib;
+  }
+  async function qrDataUrl(texto) {
+    try {
+      await carregaQR();
+      const box = document.createElement('div');
+      box.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.appendChild(box);
+      new global.QRCode(box, { text: texto, width: 200, height: 200, correctLevel: global.QRCode.CorrectLevel.M });
+      const cv = box.querySelector('canvas');
+      const url = cv ? cv.toDataURL('image/png') : ((box.querySelector('img') || {}).src || '');
+      box.remove();
+      return url;
+    } catch (e) { return ''; } // offline: a etiqueta sai sem QR, com o código de retirada
+  }
+  const urlSaida = (id) => `${BASE_ADMIN}?saida=${encodeURIComponent(id)}`;
+
+  function htmlEtiquetas(checkins, config, qrs) {
+    qrs = qrs || {};
     const e = (config && config.etiqueta) || CONFIG_PADRAO.etiqueta;
-    const W = Number(e.larguraMm) || 62, H = Number(e.alturaMm) || 100;
-    const evento = esc((config && (config.nomeEvento || config.nomeIgreja)) || '');
-    const quando = new Date();
-    const dataTxt = `${pad(quando.getDate())}/${pad(quando.getMonth() + 1)} ${pad(quando.getHours())}:${pad(quando.getMinutes())}`;
+    const W = Number(e.larguraMm) || 90, H = Number(e.alturaMm) || 29;
+    const Q = Math.max(H - 4, 10);
+    const marca = esc((config && (config.nomeEvento || config.nomeIgreja)) || '');
+    const q = new Date();
+    const dataTxt = `${pad(q.getDate())}/${pad(q.getMonth() + 1)} ${pad(q.getHours())}:${pad(q.getMinutes())}`;
+    const num = (c) => (c.seq ? '#' + String(c.seq).padStart(3, '0') : '');
 
     const criancas = checkins.map((c) => `
       <section class="et">
-        <div class="topo">${evento}<span>${dataTxt}</span></div>
-        <div class="nome">${esc(c.nomeCrianca)}</div>
-        <div class="sala">${esc(c.sala)} · ${esc(idadeTexto(c.nascimento))}</div>
-        ${c.alergias ? `<div class="alerta">⚠ ALERGIA: ${esc(c.alergias)}</div>` : ''}
-        ${c.obs ? `<div class="obs">${esc(c.obs)}</div>` : ''}
-        <div class="rodape">
-          <div class="resp">Resp.: ${esc(c.responsavel)}<br>${esc(formataTelefone(c.telefone))}</div>
-          <div class="cod">${esc(c.codigo)}</div>
+        <div class="qr">${qrs[c.id] ? `<img src="${qrs[c.id]}" alt="">` : ''}</div>
+        <div class="main">
+          <div class="top"><span class="brand">${marca}</span><span class="num">${esc(num(c))}</span></div>
+          <div class="name">${esc(c.nomeCrianca)}</div>
+          <div class="ar"><span class="area">${esc(c.sala)} · ${esc(idadeTexto(c.nascimento))}</span><span class="cod">${esc(c.codigo)}</span></div>
+          ${c.alergias ? `<div class="tag">⚠ ALERGIA: ${esc(c.alergias)}</div>` : ''}
+          <div class="foot"><span>${dataTxt}</span><span>Escaneie p/ dar saída</span></div>
         </div>
       </section>`);
 
@@ -284,40 +312,48 @@
     checkins.forEach((c) => { (porFamilia[c.familiaId] = porFamilia[c.familiaId] || []).push(c); });
     const responsaveis = Object.values(porFamilia).map((lista) => `
       <section class="et">
-        <div class="topo">${evento}<span>${dataTxt}</span></div>
-        <div class="tit">RETIRADA</div>
-        <div class="cod grande">${esc(lista[0].codigo)}</div>
-        <ul>${lista.map((c) => `<li><b>${esc(c.nomeCrianca)}</b> — ${esc(c.sala)}</li>`).join('')}</ul>
-        <div class="obs">Apresente esta etiqueta para retirar a criança. Não perca!</div>
+        <div class="qr"><div class="retira">${esc(lista[0].codigo)}</div></div>
+        <div class="main">
+          <div class="top"><span class="brand">${marca}</span><span class="num">RETIRADA</span></div>
+          <div class="name">${esc(lista.map((c) => c.nomeCrianca.split(/\s+/)[0]).join(', '))}</div>
+          <div class="ar"><span class="area">${esc(lista[0].responsavel)}</span></div>
+          <div class="foot"><span>${dataTxt}</span><span>Apresente p/ retirar</span></div>
+        </div>
       </section>`);
 
-    return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Etiquetas</title><style>
+    return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Etiquetas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet"><style>
       @page { size: ${W}mm ${H}mm; margin: 0 }
       * { box-sizing: border-box }
-      body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #000 }
-      .et { width: ${W}mm; height: ${H}mm; padding: 4mm; overflow: hidden; page-break-after: always; display: flex; flex-direction: column; gap: 2mm }
+      body { margin: 0; font-family: 'Nunito', Arial, sans-serif; color: #111 }
+      .et { width: ${W}mm; height: ${H}mm; padding: 1mm 2.5mm; display: flex; align-items: center; gap: 3.5mm; overflow: hidden; page-break-after: always; text-transform: uppercase }
       .et:last-child { page-break-after: auto }
-      .topo { display: flex; justify-content: space-between; font-size: 8pt; border-bottom: 0.4mm solid #000; padding-bottom: 1.5mm }
-      .nome { font-size: 22pt; font-weight: 800; line-height: 1.05; word-break: break-word }
-      .sala { font-size: 12pt; font-weight: 700 }
-      .alerta { font-size: 11pt; font-weight: 800; border: 0.7mm solid #000; padding: 1.5mm; background: #000; color: #fff }
-      .obs { font-size: 8.5pt }
-      .rodape { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 2mm }
-      .resp { font-size: 8pt }
-      .cod { font-size: 26pt; font-weight: 900; letter-spacing: 1mm; font-family: "Courier New", monospace }
-      .cod.grande { font-size: 42pt; text-align: center; margin: 2mm 0 }
-      .tit { font-size: 14pt; font-weight: 800; text-align: center; letter-spacing: 1mm }
-      ul { margin: 0; padding-left: 5mm; font-size: 10pt }
+      .qr { flex: none; width: ${Q}mm; height: ${Q}mm }
+      .qr img { width: ${Q}mm; height: ${Q}mm; display: block }
+      .retira { width: 100%; height: 100%; border: 0.6mm solid #000; border-radius: 2mm; display: flex; align-items: center; justify-content: center; font-family: "Courier New", monospace; font-weight: 800; line-height: 1; font-size: ${(Q * 0.34).toFixed(1)}mm; letter-spacing: .3mm }
+      .main { flex: 1; min-width: 0 }
+      .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px }
+      .brand { font-size: 8px; font-weight: 800; letter-spacing: .04em; color: #7c2d91 }
+      .num { font-size: 10px; font-weight: 800; color: #4f9bd6 }
+      .name { font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 700; font-size: 16px; line-height: 1.05; color: #2c2233 }
+      .ar { display: flex; justify-content: space-between; align-items: baseline; font-size: 10.5px; font-weight: 600; margin-top: 2px; color: #333 }
+      .area { font-weight: 800; color: #7c2d91 }
+      .cod { font: 800 13px "Courier New", monospace; letter-spacing: .5px; color: #000; border: 0.4mm solid #000; border-radius: 1mm; padding: 0 1.2mm }
+      .tag { font-size: 9px; font-weight: 800; color: #f26522; margin-top: 1mm }
+      .foot { display: flex; justify-content: space-between; font-size: 7px; color: #777; margin-top: 4px }
     </style></head><body>${criancas.concat(responsaveis).join('')}</body></html>`;
   }
 
-  function imprimirEtiquetas(checkins, config) {
+  async function imprimirEtiquetas(checkins, config) {
     if (!checkins || !checkins.length) return;
+    const qrs = {};
+    await Promise.all(checkins.map(async (c) => { qrs[c.id] = await qrDataUrl(urlSaida(c.id)); }));
     const f = document.createElement('iframe');
     f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
-    f.srcdoc = htmlEtiquetas(checkins, config);
-    f.onload = () => {
-      setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { /* impressão bloqueada */ } }, 150);
+    f.srcdoc = htmlEtiquetas(checkins, config, qrs);
+    f.onload = async () => {
+      try { await Promise.race([f.contentWindow.document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* segue sem as fontes */ }
+      try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { /* impressão bloqueada */ }
       setTimeout(() => f.remove(), 120000);
     };
     document.body.appendChild(f);
@@ -328,6 +364,6 @@
     uid, hoje, hora, soDigitos, normalizaTelefone, formataTelefone, esc, semAcento, primeiroNome,
     idadeAnos, idadeTexto, salaPara, codigoRetirada,
     validaFamilia, registrarFamilia, fazerCheckin, fazerCheckout,
-    htmlEtiquetas, imprimirEtiquetas, codigoRapidoLivre,
+    htmlEtiquetas, imprimirEtiquetas, qrDataUrl, urlSaida, codigoRapidoLivre,
   };
 })(window);

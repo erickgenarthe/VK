@@ -137,7 +137,7 @@ dialog h2{margin-top:0}
     <div class="card">
       <div class="grid2">
         <div><label>Nome da igreja</label><input id="aIgreja"></div>
-        <div><label>Nome do evento (aparece na etiqueta)</label><input id="aEvento"></div>
+        <div><label>Marca na etiqueta</label><input id="aEvento"></div>
         <div><label>Largura da etiqueta (mm)</label><input type="number" id="aLarg" min="20" max="200"></div>
         <div><label>Altura da etiqueta (mm)</label><input type="number" id="aAlt" min="20" max="300"></div>
       </div>
@@ -251,6 +251,16 @@ $('oOk').onclick=()=>confirmaSaida(false);
 $('oCodigo').addEventListener('keydown',e=>{ if(e.key==='Enter') confirmaSaida(false); });
 $('oForcar').onclick=()=>{ if(confirm('Liberar sem conferir o código? Use só se o responsável perdeu a etiqueta e você confirmou quem é.')) confirmaSaida(true); };
 $('oCancel').onclick=()=>$('dOut').close();
+
+/* QR da etiqueta abre ?saida=<id>: já cai na confirmação de saída */
+let idQR=new URLSearchParams(location.search).get('saida');
+function abreSaidaPorQR(){
+  if(!idQR) return;
+  const c=checkinsHoje.find(x=>x.id===idQR); const id=idQR; idQR=null; history.replaceState(null,'',location.pathname);
+  if(!c){ alert('Check-in não encontrado hoje (etiqueta de outro dia?).'); return; }
+  if(c.saida){ alert(c.nomeCrianca+' já teve a saída registrada às '+K.hora(c.saida)+'.'); return; }
+  abrirSaida(c);
+}
 
 /* ----- check-in rápido ----- */
 function acha(q){
@@ -389,15 +399,15 @@ function renderAjustes(){
 $('aAddSala').onclick=()=>salaRow({});
 $('aSalvar').onclick=async()=>{
   const salas=[...$('aSalas').children].map(w=>({nome:w.querySelector('.sn').value.trim(),de:+w.querySelector('.sd').value,ate:+w.querySelector('.sa').value})).filter(s=>s.nome);
-  const nova={nomeIgreja:$('aIgreja').value.trim()||'Minha Igreja',nomeEvento:$('aEvento').value.trim()||'Culto Kids',
-    etiqueta:{larguraMm:+$('aLarg').value||62,alturaMm:+$('aAlt').value||100},salas:salas.length?salas:K.CONFIG_PADRAO.salas};
-  try{ await K.db.saveConfig(nova); config=Object.assign({},K.CONFIG_PADRAO,nova); $('tituloApp').textContent=config.nomeIgreja+' · Kids'; toast('aMsg','Ajustes salvos.'); renderHoje(); }
+  const nova={nomeIgreja:$('aIgreja').value.trim()||'Videira',nomeEvento:$('aEvento').value.trim()||'VIDEIRA KIDS',
+    etiqueta:{larguraMm:+$('aLarg').value||90,alturaMm:+$('aAlt').value||29},salas:salas.length?salas:K.CONFIG_PADRAO.salas};
+  try{ await K.db.saveConfig(nova); config=Object.assign({},K.CONFIG_PADRAO,nova); $('tituloApp').textContent=config.nomeEvento; toast('aMsg','Ajustes salvos.'); renderHoje(); }
   catch(e){ msg('aMsg','Erro ao salvar: '+e.message); }
 };
 $('aTeste').onclick=()=>{
   const c={id:'t',familiaId:'t',nomeCrianca:'Criança Exemplo',nascimento:`${new Date().getFullYear()-5}-01-01`,alergias:'Amendoim',obs:'Etiqueta de teste',
-    sala:'Kids',responsavel:'Responsável Exemplo',telefone:'11999990000',codigo:'AB7K'};
-  K.imprimirEtiquetas([c],{nomeIgreja:$('aIgreja').value,nomeEvento:$('aEvento').value,etiqueta:{larguraMm:+$('aLarg').value||62,alturaMm:+$('aAlt').value||100}});
+    sala:'Kids',responsavel:'Responsável Exemplo',telefone:'11999990000',codigo:'AB7K',seq:1};
+  K.imprimirEtiquetas([c],{nomeIgreja:$('aIgreja').value,nomeEvento:$('aEvento').value,etiqueta:{larguraMm:+$('aLarg').value||90,alturaMm:+$('aAlt').value||29}});
 };
 $('aLimpar').onclick=async()=>{ if(confirm('Apagar TODOS os dados de demonstração?')){ await K.db.limparTudo(); location.reload(); } };
 
@@ -412,9 +422,9 @@ K.pronto.then(()=>{
     $('vLogin').style.display=u?'none':'block'; $('vApp').style.display=u?'block':'none';
     $('btnSair').style.display=(u&&!K.DEMO)?'':'none';
     if(!u) return;
-    config=await K.db.getConfig(); $('tituloApp').textContent=config.nomeIgreja+' · Kids'; renderAjustes();
+    config=await K.db.getConfig(); $('tituloApp').textContent=config.nomeEvento; renderAjustes();
     unsubs.push(K.db.watchFamilias(l=>{ familias=l; renderFamilias(); renderRapido(); }));
-    unsubs.push(K.db.watchCheckinsDia(K.hoje(),l=>{ checkinsHoje=l; renderHoje(); renderRapido(); }));
+    unsubs.push(K.db.watchCheckinsDia(K.hoje(),l=>{ checkinsHoje=l; renderHoje(); renderRapido(); abreSaidaPorQR(); }));
   });
 }).catch(e=>{ document.body.innerHTML='<p style="padding:30px">Não foi possível iniciar. Verifique a internet e recarregue.</p>'; console.error(e); });
 })();
