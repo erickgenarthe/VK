@@ -16,7 +16,8 @@ button.s{background:var(--card);color:var(--pri);border:2px solid var(--pri)}
 @media(max-width:900px){.wrap{grid-template-columns:1fr}}
 .col h2{font:800 1rem "Baloo 2",sans-serif;color:var(--pri);margin:0 0 6px}
 .dev{border:10px solid var(--ink);border-radius:30px;overflow:hidden;background:#fff;height:min(82vh,880px)}
-.dev iframe{width:100%;height:100%;border:0;display:block}
+.dev{position:relative}.dev iframe{width:100%;height:100%;border:0;display:block}
+#devTotem{height:auto}#devTotem iframe{position:absolute;left:0;top:0;transform-origin:0 0}
 .fam{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:14px;max-width:1400px}
 .fam h2{margin:0 0 8px;font:800 1rem "Baloo 2",sans-serif;color:var(--pri)}
 table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}th{font-size:.72rem;text-transform:uppercase;opacity:.7}
@@ -33,7 +34,7 @@ code{background:var(--acc);padding:1px 7px;border-radius:7px;font-weight:800}
 </header>
 <p class="dica">À esquerda, o <b>totem</b> da portaria; à direita, o <b>app da equipe</b>. Tudo é salvo só neste navegador. As etiquetas aparecem na tela em vez de imprimir. Use os códigos/telefones da tabela abaixo.</p>
 <div class="wrap">
-  <div class="col"><h2>🧸 Totem / tablet</h2><div class="dev"><iframe id="fTotem" src="index.html" title="Totem"></iframe></div></div>
+  <div class="col"><h2>🧸 Totem / tablet</h2><div class="dev" id="devTotem"><iframe id="fTotem" src="index.html" title="Totem"></iframe></div></div>
   <div class="col"><h2>🧑‍💼 App da equipe (admin)</h2><div class="dev"><iframe id="fAdmin" src="admin/index.html" title="Admin"></iframe></div></div>
 </div>
 <div class="fam"><h2>Famílias fictícias para testar</h2>
@@ -52,6 +53,12 @@ async function tabela(){
 }
 K.pronto.then(tabela);
 K.db.watchFamilias(tabela);
+function ajusta(){
+  const d=document.getElementById('devTotem'), f=document.getElementById('fTotem'), W=d.clientWidth; if(!W) return;
+  const L=W<600?500:768, s=W/L, H=W<600?Math.round(innerHeight*0.86):Math.round(L*4/3*s);
+  d.style.height=H+'px'; f.style.width=L+'px'; f.style.height=Math.round(H/s)+'px'; f.style.transform='scale('+s+')';
+}
+addEventListener('resize',ajusta); ajusta(); setTimeout(ajusta,300);
 function recarrega(){ document.getElementById('fTotem').contentWindow.location.reload(); document.getElementById('fAdmin').contentWindow.location.reload(); }
 document.getElementById('bReset').onclick=async()=>{
   if(!(await K.confirma('Apagar tudo e voltar às famílias fictícias originais?'))) return;
