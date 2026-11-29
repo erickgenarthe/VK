@@ -1,0 +1,24 @@
+VIDEIRA KIDS — SIMULADOR (famílias fictícias)
+
+JEITO MAIS FÁCIL (sem instalar nada)
+1. Entre em https://app.netlify.com/drop
+2. Arraste esta pasta inteira para lá.
+3. Abra o link gerado e acrescente /simulador.html no final.
+
+NO SEU COMPUTADOR
+- Windows: dê dois cliques em iniciar-simulador.bat (precisa do Python instalado)
+- Mac/Linux: ./iniciar-simulador.sh
+- Depois abra http://localhost:8080/simulador.html
+
+COMO USAR
+- Esquerda: totem. Direita: app da equipe. Eles conversam entre si.
+- Totem > "Já tenho cadastro" > digite o código de uma família da tabela
+  (ex.: 1234) > escolha as crianças > "Confirmar e imprimir etiquetas".
+  As etiquetas aparecem na tela (simulação).
+- Totem > "Primeira vez aqui" para testar o cadastro de uma família nova.
+- Admin > Hoje: veja as crianças, faça a SAÍDA digitando o código da etiqueta.
+- Admin > Check-in rápido, Famílias, Relatório (CSV) e Ajustes.
+- "Reiniciar simulação" volta às famílias fictícias originais.
+
+Os dados ficam só no navegador (nada vai para a internet). Os QR das etiquetas
+precisam de internet para aparecer.

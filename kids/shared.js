@@ -117,16 +117,25 @@
 
   const demoDB = {
     async init() {
-      if (!localStorage.getItem(LS + 'semeado')) {
-        lsSet('familias', [{
-          id: uid(), codigo: '1234', responsavel: 'Maria Silva', telefone: '11999990000',
-          consentimento: true, criado: new Date().toISOString(),
-          criancas: [
-            { id: uid(), nome: 'Pedro Silva', nascimento: `${new Date().getFullYear() - 6}-03-10`, alergias: 'Amendoim', obs: '' },
-            { id: uid(), nome: 'Ana Silva', nascimento: `${new Date().getFullYear() - 3}-08-22`, alergias: '', obs: 'Usa chupeta' },
-          ],
-        }]);
-        localStorage.setItem(LS + 'semeado', '1');
+      if (!localStorage.getItem(LS + 'semeado2')) {
+        const ano = new Date().getFullYear();
+        const kid = (nome, idade, alergias, obs, mes) => ({
+          id: uid(), nome, nascimento: `${ano - idade}-${mes || '06'}-15`, alergias: alergias || '', obs: obs || '' });
+        // famílias FICTÍCIAS para testar (telefone 119000000NN; Maria Silva: 11999990000 / código 1234)
+        const base = [
+          ['Maria Silva', '11999990000', '1234', [kid('Pedro Silva', 6, 'Amendoim'), kid('Ana Silva', 3, '', 'Usa chupeta')]],
+          ['João Pereira', '11900000002', '2002', [kid('Lucas Pereira', 1, 'Leite', 'Mamadeira às 10h', '09')]],
+          ['Carla Mendes', '11900000003', '2003', [kid('Sofia Mendes', 4), kid('Davi Mendes', 8, '', 'Tem medo do escuro')]],
+          ['Rafael Costa', '11900000004', '2004', [kid('Helena Costa', 10, 'Lactose'), kid('Miguel Costa', 7), kid('Alice Costa', 2)]],
+          ['Fernanda Lima', '11900000005', '2005', [kid('Theo Lima', 0, '', 'Bebê de 8 meses', '03')]],
+          ['Paulo Santos', '11900000006', '2006', [kid('Laura Santos', 5, 'Ovo')]],
+          ['Beatriz Rocha', '11900000007', '2007', [kid('Gabriel Rocha', 11), kid('Valentina Rocha', 9, 'Asma', 'Bombinha na mochila')]],
+          ['Thiago Almeida', '11900000008', '2008', [kid('Enzo Almeida', 3), kid('Maya Almeida', 6)]],
+        ];
+        const fams = base.map(([responsavel, telefone, codigo, criancas]) => ({
+          id: uid(), codigo, responsavel, telefone, criancas, consentimento: true, criado: new Date().toISOString() }));
+        if (lsGet('familias', []).length <= 1) lsSet('familias', fams);
+        localStorage.setItem(LS + 'semeado2', '1');
       }
     },
     onAuth(cb) { cb({ demo: true }); return () => {}; },
@@ -146,7 +155,7 @@
     async getCheckinsPeriodo(a, b) { return lsGet('checkins', []).filter((c) => c.dia >= a && c.dia <= b); },
     async getConfig() { return Object.assign({}, CONFIG_PADRAO, lsGet('config', {})); },
     async saveConfig(c) { lsSet('config', c); },
-    async limparTudo() { ['familias', 'checkins', 'config', 'semeado'].forEach((k) => localStorage.removeItem(LS + k)); emit('familias'); emit('checkins'); },
+    async limparTudo() { ['familias', 'checkins', 'config', 'semeado', 'semeado2'].forEach((k) => localStorage.removeItem(LS + k)); emit('familias'); emit('checkins'); },
   };
 
   /* ---------- armazenamento: FIREBASE ---------- */
@@ -359,10 +368,26 @@
     </style></head><body>${criancas.concat(responsaveis).join('')}</body></html>`;
   }
 
+  function previewEtiquetas(html) {
+    const o = document.createElement('div');
+    o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(43,18,51,.72);display:flex;align-items:center;justify-content:center;padding:14px';
+    const box = document.createElement('div');
+    box.style.cssText = 'background:#fffdf8;border-radius:18px;max-width:100%;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.4)';
+    box.innerHTML = '<div style="padding:12px 16px;font:800 15px Nunito,Arial,sans-serif;color:#8b1a9c;display:flex;justify-content:space-between;gap:14px;align-items:center"><span>🖨️ Simulação — etiquetas que sairiam na impressora</span><button style="font:700 14px Arial;border:0;border-radius:10px;background:#8b1a9c;color:#fff;padding:8px 14px;cursor:pointer">Fechar</button></div>';
+    const f = document.createElement('iframe');
+    f.srcdoc = html.replace('<style>', '<style>body{background:#e8e2d4;padding:12px}.et{background:#fff;margin:0 auto 12px;outline:1px dashed #8b1a9c;page-break-after:auto!important}');
+    f.style.cssText = 'border:0;display:block;width:min(430px,86vw);height:min(62vh,520px)';
+    box.appendChild(f); o.appendChild(box);
+    box.querySelector('button').onclick = () => o.remove();
+    o.onclick = (e) => { if (e.target === o) o.remove(); };
+    document.body.appendChild(o);
+  }
+
   async function imprimirEtiquetas(checkins, config) {
     if (!checkins || !checkins.length) return;
     const qrs = {};
     await Promise.all(checkins.map(async (c) => { qrs[c.id] = await qrDataUrl(urlSaida(c.id)); }));
+    if (localStorage.getItem(LS + 'simulador') === '1') { previewEtiquetas(htmlEtiquetas(checkins, config, qrs)); return; }
     const f = document.createElement('iframe');
     f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
     f.srcdoc = htmlEtiquetas(checkins, config, qrs);
