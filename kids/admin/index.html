@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.json">
+<title>Kids Admin</title>
+<style>
+:root{--bg:#f4f4f0;--card:#fff;--ink:#1c2b2a;--mut:#66756f;--pri:#0f766e;--line:#dedcd2;--err:#b91c1c;--ok:#15803d;--warn:#b45309}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px}
+header{background:var(--pri);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:1.15rem;margin:0;flex:1}
+header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+nav{display:flex;gap:4px;padding:8px 12px 0;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{font:inherit;border:0;background:none;padding:10px 14px;border-bottom:3px solid transparent;color:var(--mut);cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--pri);border-color:var(--pri);font-weight:700}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.demo{background:#fef3c7;color:#92400e;padding:8px 14px;font-size:.85rem;text-align:center}
+.tab{display:none}.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.stat{flex:1;min-width:110px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.stat b{display:block;font-size:1.7rem}
+.stat span{font-size:.8rem;color:var(--mut)}
+input,select,textarea{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%}
+input[type=checkbox]{width:auto}
+label{font-size:.8rem;font-weight:600;color:var(--mut);display:block;margin-bottom:4px}
+.bar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.bar input{flex:1;min-width:180px}
+.bar input[type=checkbox]{flex:none;min-width:0}
+.btn{font:inherit;border:0;border-radius:8px;padding:10px 14px;background:var(--pri);color:#fff;cursor:pointer;font-weight:600}
+.btn.sec{background:#fff;color:var(--pri);border:1px solid var(--pri)}
+.btn.red{background:#fff;color:var(--err);border:1px solid var(--err)}
+.btn.sm{padding:6px 10px;font-size:.85rem}
+.btn:disabled{opacity:.5}
+.lista{display:flex;flex-direction:column;gap:8px}
+.item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.item .info{flex:1;min-width:200px}
+.item .info small{display:block;color:var(--mut)}
+.item.saiu{opacity:.55}
+.acoes{display:flex;gap:6px;flex-wrap:wrap}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:#e0f2f1;color:var(--pri);margin-right:4px}
+.pill.al{background:#fee2e2;color:var(--err)}
+.pill.cod{background:#fef3c7;color:var(--warn);font-family:ui-monospace,Menlo,monospace;font-size:.85rem}
+.vazio{text-align:center;color:var(--mut);padding:30px}
+.msg{padding:10px 12px;border-radius:8px;margin-bottom:10px;display:none;font-weight:600}
+.msg.on{display:block}.msg.err{background:#fee2e2;color:var(--err)}.msg.ok{background:#dcfce7;color:var(--ok)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.chk{display:flex;gap:10px;align-items:center;padding:6px 0}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-size:.75rem;text-transform:uppercase}
+.tblwrap{overflow-x:auto}
+dialog{border:0;border-radius:14px;padding:18px;width:min(560px,94vw);max-height:92vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{margin-top:0}
+.kidrow{border:1px dashed var(--line);border-radius:10px;padding:10px;margin-bottom:10px;position:relative}
+.kidrow .rm{position:absolute;right:6px;top:2px;border:0;background:none;color:var(--err);font-size:1.3rem;cursor:pointer}
+.login{max-width:380px;margin:60px auto}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" style="display:none">MODO DEMONSTRAÇÃO — dados salvos só neste navegador. Configure o <code>config.js</code> para uso real.</div>
+
+<!-- login -->
+<div id="vLogin" class="login" style="display:none">
+  <div class="card">
+    <h2 style="margin-top:0">Kids Admin</h2>
+    <div class="msg err" id="lMsg"></div>
+    <label for="lEmail">E-mail</label><input type="email" id="lEmail" autocomplete="username">
+    <label for="lSenha" style="margin-top:10px">Senha</label><input type="password" id="lSenha" autocomplete="current-password">
+    <button class="btn" id="lBtn" style="margin-top:14px;width:100%">Entrar</button>
+  </div>
+</div>
+
+<div id="vApp" style="display:none">
+<header>
+  <h1 id="tituloApp">Kids Admin</h1>
+  <button id="btnSair" style="display:none">Sair</button>
+</header>
+<nav id="nav">
+  <button data-tab="hoje" class="on">Hoje</button>
+  <button data-tab="rapido">Check-in rápido</button>
+  <button data-tab="familias">Famílias</button>
+  <button data-tab="relatorio">Relatório</button>
+  <button data-tab="ajustes">Ajustes</button>
+</nav>
+<main>
+
+  <!-- HOJE -->
+  <section class="tab on" id="t-hoje">
+    <div class="stats" id="stats"></div>
+    <div class="bar">
+      <input type="search" id="hBusca" placeholder="Buscar criança, responsável ou código…">
+      <select id="hSala" style="width:auto"><option value="">Todas as salas</option></select>
+      <label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="hSaiu"> mostrar quem já saiu</label>
+    </div>
+    <div class="lista" id="hLista"></div>
+  </section>
+
+  <!-- RÁPIDO -->
+  <section class="tab" id="t-rapido">
+    <div class="bar">
+      <input type="search" id="rBusca" placeholder="Nome da criança, responsável, telefone ou código rápido…" autofocus>
+      <button class="btn sec" id="rNova">+ Nova família</button>
+    </div>
+    <div class="msg" id="rMsg"></div>
+    <div class="lista" id="rLista"></div>
+  </section>
+
+  <!-- FAMÍLIAS -->
+  <section class="tab" id="t-familias">
+    <div class="bar">
+      <input type="search" id="fBusca" placeholder="Buscar família…">
+      <button class="btn" id="fNova">+ Nova família</button>
+    </div>
+    <div class="lista" id="fLista"></div>
+  </section>
+
+  <!-- RELATÓRIO -->
+  <section class="tab" id="t-relatorio">
+    <div class="bar">
+      <div><label>De</label><input type="date" id="rgDe"></div>
+      <div><label>Até</label><input type="date" id="rgAte"></div>
+      <button class="btn" id="rgOk" style="align-self:flex-end">Gerar</button>
+      <button class="btn sec" id="rgCsv" style="align-self:flex-end" disabled>Baixar CSV</button>
+    </div>
+    <div class="card tblwrap" id="rgTabela"><p class="vazio">Escolha o período e toque em Gerar.</p></div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section class="tab" id="t-ajustes">
+    <div class="msg" id="aMsg"></div>
+    <div class="card">
+      <div class="grid2">
+        <div><label>Nome da igreja</label><input id="aIgreja"></div>
+        <div><label>Nome do evento (aparece na etiqueta)</label><input id="aEvento"></div>
+        <div><label>Largura da etiqueta (mm)</label><input type="number" id="aLarg" min="20" max="200"></div>
+        <div><label>Altura da etiqueta (mm)</label><input type="number" id="aAlt" min="20" max="300"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Salas por idade (anos completos)</h3>
+      <div id="aSalas"></div>
+      <button class="btn sec sm" id="aAddSala">+ Sala</button>
+    </div>
+    <button class="btn" id="aSalvar">Salvar ajustes</button>
+    <button class="btn sec" id="aTeste" style="margin-left:6px">Imprimir etiqueta de teste</button>
+    <div class="card" id="aDemo" style="margin-top:20px;display:none">
+      <b>Modo demonstração</b>
+      <p style="color:var(--mut)">Apaga todas as famílias e check-ins deste navegador.</p>
+      <button class="btn red sm" id="aLimpar">Apagar dados de demonstração</button>
+    </div>
+  </section>
+</main>
+</div>
+
+<!-- modal família -->
+<dialog id="dFam">
+  <h2 id="dFamTit">Família</h2>
+  <div class="msg err" id="dMsg"></div>
+  <div class="grid2">
+    <div><label>Responsável</label><input id="dNome"></div>
+    <div><label>Telefone com DDD</label><input id="dTel" type="tel"></div>
+  </div>
+  <p style="font-size:.85rem;color:var(--mut)" id="dCodigo"></p>
+  <h3>Crianças</h3>
+  <div id="dKids"></div>
+  <button class="btn sec sm" id="dAddKid">+ Criança</button>
+  <label class="chk" style="margin-top:12px"><input type="checkbox" id="dCons"> Responsável autorizou o uso dos dados</label>
+  <div class="bar" style="margin:14px 0 0;justify-content:space-between">
+    <button class="btn red sm" id="dDel">Excluir família</button>
+    <span><button class="btn sec" id="dCancel">Cancelar</button> <button class="btn" id="dSave">Salvar</button></span>
+  </div>
+</dialog>
+
+<!-- modal saída -->
+<dialog id="dOut">
+  <h2>Saída de <span id="oNome"></span></h2>
+  <p>Peça a etiqueta de retirada ao responsável e digite o código:</p>
+  <input id="oCodigo" maxlength="4" autocomplete="off" style="font-size:1.8rem;text-transform:uppercase;text-align:center;letter-spacing:.3em;font-family:ui-monospace,monospace">
+  <div class="msg err" id="oMsg" style="margin-top:10px"></div>
+  <div class="bar" style="margin:14px 0 0;justify-content:space-between">
+    <button class="btn red sm" id="oForcar">Liberar sem código</button>
+    <span><button class="btn sec" id="oCancel">Cancelar</button> <button class="btn" id="oOk">Confirmar saída</button></span>
+  </div>
+</dialog>
+
+<script src="../config.js"></script>
+<script src="../shared.js"></script>
+<script>
+(function(){
+'use strict';
+const K=Kids, $=(id)=>document.getElementById(id), esc=K.esc;
+let config=K.CONFIG_PADRAO, familias=[], checkinsHoje=[], unsubs=[], rgDados=[];
+
+function msg(id,t,tipo){ const e=$(id); e.textContent=t||''; e.className='msg'+(t?' on '+(tipo||'err'):''); }
+function toast(id,t,tipo){ msg(id,t,tipo||'ok'); setTimeout(()=>msg(id,''),3500); }
+
+/* ----- abas ----- */
+$('nav').onclick=(e)=>{ const b=e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+b.dataset.tab));
+  if(b.dataset.tab==='rapido') $('rBusca').focus();
+};
+
+/* ----- HOJE ----- */
+function renderHoje(){
+  const dentro=checkinsHoje.filter(c=>!c.saida), salas={};
+  dentro.forEach(c=>salas[c.sala]=(salas[c.sala]||0)+1);
+  $('stats').innerHTML=`<div class="stat"><b>${dentro.length}</b><span>na sala agora</span></div>
+    <div class="stat"><b>${checkinsHoje.length}</b><span>check-ins hoje</span></div>
+    <div class="stat"><b>${checkinsHoje.length-dentro.length}</b><span>já retiradas</span></div>`+
+    Object.keys(salas).sort().map(s=>`<div class="stat"><b>${salas[s]}</b><span>${esc(s)}</span></div>`).join('');
+  const sel=$('hSala'), atual=sel.value;
+  const todasSalas=[...new Set(checkinsHoje.map(c=>c.sala))].sort();
+  sel.innerHTML='<option value="">Todas as salas</option>'+todasSalas.map(s=>`<option ${s===atual?'selected':''}>${esc(s)}</option>`).join('');
+  const q=K.semAcento($('hBusca').value), sala=sel.value, saiu=$('hSaiu').checked;
+  const lista=checkinsHoje.filter(c=>(saiu||!c.saida)&&(!sala||c.sala===sala)&&
+    (!q||K.semAcento(c.nomeCrianca+' '+c.responsavel+' '+c.codigo).includes(q)))
+    .sort((a,b)=>b.entrada.localeCompare(a.entrada));
+  $('hLista').innerHTML=lista.length?lista.map(c=>`
+    <div class="item ${c.saida?'saiu':''}">
+      <div class="info"><b>${esc(c.nomeCrianca)}</b> <span class="pill">${esc(c.sala)}</span>${c.alergias?`<span class="pill al">⚠ ${esc(c.alergias)}</span>`:''}
+        <small>${esc(K.idadeTexto(c.nascimento))} · ${esc(c.responsavel)} · ${esc(K.formataTelefone(c.telefone))}</small>
+        <small>Entrada ${K.hora(c.entrada)}${c.saida?' · Saída '+K.hora(c.saida):''}</small></div>
+      <span class="pill cod">${esc(c.codigo)}</span>
+      <div class="acoes">
+        ${c.saida?'':`<button class="btn sm" data-out="${c.id}">Saída</button>`}
+        <button class="btn sec sm" data-print="${c.id}">Etiqueta</button>
+      </div></div>`).join(''):'<div class="vazio">Nenhuma criança para mostrar.</div>';
+}
+['hBusca','hSala','hSaiu'].forEach(i=>$(i).addEventListener('input',renderHoje));
+$('hLista').onclick=(e)=>{
+  const o=e.target.closest('[data-out]'), p=e.target.closest('[data-print]');
+  if(o) abrirSaida(checkinsHoje.find(c=>c.id===o.dataset.out));
+  if(p){ const c=checkinsHoje.find(x=>x.id===p.dataset.print); if(c) K.imprimirEtiquetas([c],config); }
+};
+
+/* ----- saída ----- */
+let saindo=null;
+function abrirSaida(c){ if(!c) return; saindo=c; $('oNome').textContent=c.nomeCrianca; $('oCodigo').value=''; msg('oMsg'); $('dOut').showModal(); $('oCodigo').focus(); }
+async function confirmaSaida(forcar){
+  try{ await K.fazerCheckout(saindo,$('oCodigo').value,forcar); $('dOut').close(); }
+  catch(e){ msg('oMsg',e.message); }
+}
+$('oOk').onclick=()=>confirmaSaida(false);
+$('oCodigo').addEventListener('keydown',e=>{ if(e.key==='Enter') confirmaSaida(false); });
+$('oForcar').onclick=()=>{ if(confirm('Liberar sem conferir o código? Use só se o responsável perdeu a etiqueta e você confirmou quem é.')) confirmaSaida(true); };
+$('oCancel').onclick=()=>$('dOut').close();
+
+/* ----- check-in rápido ----- */
+function acha(q){
+  const n=K.semAcento(q).trim(), d=K.soDigitos(q); if(!n) return [];
+  return familias.filter(f=>K.semAcento(f.responsavel).includes(n)||f.criancas.some(c=>K.semAcento(c.nome).includes(n))||
+    (d.length>=3&&(f.telefone.includes(d)||f.codigo===d))).slice(0,15);
+}
+const selRapido={};
+function renderRapido(){
+  const lista=acha($('rBusca').value);
+  if(!$('rBusca').value.trim()){ $('rLista').innerHTML='<div class="vazio">Digite para buscar uma família.</div>'; return; }
+  if(!lista.length){ $('rLista').innerHTML='<div class="vazio">Nenhuma família encontrada. Use “+ Nova família”.</div>'; return; }
+  const dentroIds=new Set(checkinsHoje.filter(c=>!c.saida).map(c=>c.criancaId));
+  $('rLista').innerHTML=lista.map(f=>`<div class="card">
+    <b>${esc(f.responsavel)}</b> <small style="color:var(--mut)">${esc(K.formataTelefone(f.telefone))} · código ${esc(f.codigo)}</small>
+    ${f.criancas.map(c=>{const d=dentroIds.has(c.id);return `<label class="chk" style="font-size:1rem;color:var(--ink);font-weight:500">
+      <input type="checkbox" data-fam="${f.id}" data-kid="${c.id}" ${d?'disabled':(selRapido[c.id]?'checked':'')}>
+      ${esc(c.nome)} <span class="pill">${esc(K.salaPara(c,config))}</span>${c.alergias?`<span class="pill al">⚠ ${esc(c.alergias)}</span>`:''}${d?'<span class="pill">já está na sala</span>':''}</label>`}).join('')}
+    <div class="acoes" style="margin-top:8px"><button class="btn sm" data-ci="${f.id}">Check-in e imprimir</button>
+    <button class="btn sec sm" data-ed="${f.id}">Editar</button></div></div>`).join('');
+}
+$('rBusca').addEventListener('input',renderRapido);
+$('rLista').onclick=async(e)=>{
+  const k=e.target.closest('[data-kid]'); if(k){ selRapido[k.dataset.kid]=k.checked; return; }
+  const ed=e.target.closest('[data-ed]'); if(ed){ abrirFamilia(familias.find(f=>f.id===ed.dataset.ed)); return; }
+  const ci=e.target.closest('[data-ci]'); if(!ci) return;
+  const f=familias.find(x=>x.id===ci.dataset.ci);
+  let ids=f.criancas.filter(c=>selRapido[c.id]).map(c=>c.id);
+  if(!ids.length){ const dentro=new Set(checkinsHoje.filter(c=>!c.saida).map(c=>c.criancaId)); ids=f.criancas.filter(c=>!dentro.has(c.id)).map(c=>c.id); }
+  if(!ids.length){ msg('rMsg','Todas as crianças dessa família já estão na sala.'); return; }
+  ci.disabled=true;
+  try{
+    const r=await K.fazerCheckin(f,ids,'admin');
+    ids.forEach(i=>delete selRapido[i]);
+    K.imprimirEtiquetas(r.checkins,r.config);
+    toast('rMsg',`Check-in feito (${r.checkins.length}) · código de retirada ${r.codigo}`);
+  }catch(err){ msg('rMsg','Erro ao fazer check-in: '+err.message); }
+  finally{ ci.disabled=false; }
+};
+$('rNova').onclick=()=>abrirFamilia(null);
+
+/* ----- famílias ----- */
+function renderFamilias(){
+  const q=K.semAcento($('fBusca').value), d=K.soDigitos($('fBusca').value);
+  const l=familias.filter(f=>!q||K.semAcento(f.responsavel+' '+f.criancas.map(c=>c.nome).join(' ')).includes(q)||(d.length>=3&&(f.telefone.includes(d)||f.codigo===d)))
+    .sort((a,b)=>a.responsavel.localeCompare(b.responsavel,'pt-BR'));
+  $('fLista').innerHTML=l.length?l.map(f=>`<div class="item"><div class="info"><b>${esc(f.responsavel)}</b>
+    <small>${esc(K.formataTelefone(f.telefone))} · ${f.criancas.map(c=>esc(c.nome)).join(', ')}</small></div>
+    <span class="pill cod">${esc(f.codigo)}</span><button class="btn sec sm" data-ed="${f.id}">Editar</button></div>`).join('')
+    :'<div class="vazio">Nenhuma família cadastrada.</div>';
+}
+$('fBusca').addEventListener('input',renderFamilias);
+$('fLista').onclick=(e)=>{ const b=e.target.closest('[data-ed]'); if(b) abrirFamilia(familias.find(f=>f.id===b.dataset.ed)); };
+$('fNova').onclick=()=>abrirFamilia(null);
+
+let editando=null;
+function kidRow(c){
+  const w=document.createElement('div'); w.className='kidrow'; w.dataset.id=c.id||K.uid();
+  w.innerHTML=`<button type="button" class="rm" title="Remover">×</button>
+    <div class="grid2"><div><label>Nome</label><input class="kn" value="${esc(c.nome||'')}"></div>
+    <div><label>Nascimento</label><input type="date" class="kd" value="${esc(c.nascimento||'')}"></div>
+    <div><label>Alergias</label><input class="ka" value="${esc(c.alergias||'')}"></div>
+    <div><label>Observações</label><input class="ko" value="${esc(c.obs||'')}"></div>
+    <div><label>Sala (vazio = automática pela idade)</label><input class="ks" value="${esc(c.sala||'')}" placeholder="${esc(c.nascimento?K.salaPara({nascimento:c.nascimento},config):'')}"></div></div>`;
+  w.querySelector('.rm').onclick=()=>w.remove();
+  $('dKids').appendChild(w);
+}
+function abrirFamilia(f){
+  editando=f; msg('dMsg');
+  $('dFamTit').textContent=f?'Editar família':'Nova família';
+  $('dNome').value=f?f.responsavel:''; $('dTel').value=f?K.formataTelefone(f.telefone):'';
+  $('dCons').checked=f?f.consentimento!==false:true;
+  $('dCodigo').textContent=f?`Código rápido: ${f.codigo}`:'O código rápido é gerado ao salvar.';
+  $('dDel').style.display=f?'':'none';
+  $('dKids').innerHTML=''; (f?f.criancas:[{}]).forEach(kidRow);
+  $('dFam').showModal();
+}
+$('dAddKid').onclick=()=>kidRow({});
+$('dCancel').onclick=()=>$('dFam').close();
+$('dSave').onclick=async()=>{
+  const criancas=[...$('dKids').children].map(w=>({id:w.dataset.id,nome:w.querySelector('.kn').value,nascimento:w.querySelector('.kd').value,
+    alergias:w.querySelector('.ka').value,obs:w.querySelector('.ko').value,sala:w.querySelector('.ks').value.trim()}));
+  const dados={responsavel:$('dNome').value,telefone:$('dTel').value,criancas,consentimento:$('dCons').checked};
+  try{
+    if(editando){
+      K.validaFamilia(dados);
+      const tel=K.normalizaTelefone(dados.telefone);
+      if(familias.some(f=>f.id!==editando.id&&f.telefone===tel)) throw new Error('Outro cadastro já usa esse telefone.');
+      await K.db.saveFamilia(Object.assign({},editando,{responsavel:dados.responsavel.trim(),telefone:tel,consentimento:dados.consentimento,
+        criancas:criancas.filter(c=>c.nome.trim()).map(c=>({id:c.id,nome:c.nome.trim(),nascimento:c.nascimento,alergias:c.alergias.trim(),obs:c.obs.trim(),sala:c.sala}))}));
+    } else {
+      const nova=await K.registrarFamilia(dados);
+      $('rBusca').value=nova.responsavel; renderRapido();
+    }
+    $('dFam').close();
+  }catch(e){ msg('dMsg',e.codigo==='DUPLICADO'?'Esse telefone já tem cadastro.':e.message); }
+};
+$('dDel').onclick=async()=>{
+  if(!confirm(`Excluir a família de ${editando.responsavel} e todas as crianças? Isso não pode ser desfeito.`)) return;
+  await K.db.deleteFamilia(editando.id); $('dFam').close();
+};
+
+/* ----- relatório ----- */
+$('rgDe').value=$('rgAte').value=K.hoje();
+$('rgOk').onclick=async()=>{
+  const a=$('rgDe').value, b=$('rgAte').value; if(!a||!b||a>b){ $('rgTabela').innerHTML='<p class="vazio">Período inválido.</p>'; return; }
+  rgDados=(await K.db.getCheckinsPeriodo(a,b)).sort((x,y)=>x.entrada.localeCompare(y.entrada));
+  $('rgCsv').disabled=!rgDados.length;
+  $('rgTabela').innerHTML=rgDados.length?`<p><b>${rgDados.length}</b> check-ins · <b>${new Set(rgDados.map(c=>c.dia)).size}</b> dia(s)</p>
+    <table><thead><tr><th>Data</th><th>Criança</th><th>Sala</th><th>Responsável</th><th>Entrada</th><th>Saída</th></tr></thead><tbody>${
+    rgDados.map(c=>`<tr><td>${esc(c.dia.split('-').reverse().join('/'))}</td><td>${esc(c.nomeCrianca)}</td><td>${esc(c.sala)}</td><td>${esc(c.responsavel)}</td><td>${K.hora(c.entrada)}</td><td>${c.saida?K.hora(c.saida):'—'}</td></tr>`).join('')}</tbody></table>`
+    :'<p class="vazio">Nenhum check-in nesse período.</p>';
+};
+$('rgCsv').onclick=()=>{
+  // prefixo ' evita que o Excel execute fórmulas vindas de nomes digitados por visitantes
+  const cel=(v)=>{ let s=String(v==null?'':v); if(/^[=+\-@\t\r]/.test(s)) s="'"+s; return '"'+s.replace(/"/g,'""')+'"'; };
+  const linhas=[['Data','Criança','Nascimento','Sala','Alergias','Responsável','Telefone','Código','Entrada','Saída','Origem']]
+    .concat(rgDados.map(c=>[c.dia,c.nomeCrianca,c.nascimento,c.sala,c.alergias,c.responsavel,c.telefone,c.codigo,c.entrada,c.saida||'',c.origem]));
+  const blob=new Blob(['﻿'+linhas.map(l=>l.map(cel).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`checkins-${$('rgDe').value}_${$('rgAte').value}.csv`; a.click();
+};
+
+/* ----- ajustes ----- */
+function salaRow(s){
+  const w=document.createElement('div'); w.className='grid2'; w.style.cssText='grid-template-columns:2fr 1fr 1fr auto;align-items:end;margin-bottom:8px';
+  w.innerHTML=`<div><label>Sala</label><input class="sn" value="${esc(s.nome||'')}"></div><div><label>De (anos)</label><input type="number" min="0" class="sd" value="${s.de??0}"></div>
+    <div><label>Até (anos)</label><input type="number" min="0" class="sa" value="${s.ate??0}"></div><button class="btn red sm" type="button">×</button>`;
+  w.querySelector('button').onclick=()=>w.remove(); $('aSalas').appendChild(w);
+}
+function renderAjustes(){
+  $('aIgreja').value=config.nomeIgreja; $('aEvento').value=config.nomeEvento;
+  $('aLarg').value=config.etiqueta.larguraMm; $('aAlt').value=config.etiqueta.alturaMm;
+  $('aSalas').innerHTML=''; config.salas.forEach(salaRow);
+  $('aDemo').style.display=K.DEMO?'block':'none';
+}
+$('aAddSala').onclick=()=>salaRow({});
+$('aSalvar').onclick=async()=>{
+  const salas=[...$('aSalas').children].map(w=>({nome:w.querySelector('.sn').value.trim(),de:+w.querySelector('.sd').value,ate:+w.querySelector('.sa').value})).filter(s=>s.nome);
+  const nova={nomeIgreja:$('aIgreja').value.trim()||'Minha Igreja',nomeEvento:$('aEvento').value.trim()||'Culto Kids',
+    etiqueta:{larguraMm:+$('aLarg').value||62,alturaMm:+$('aAlt').value||100},salas:salas.length?salas:K.CONFIG_PADRAO.salas};
+  try{ await K.db.saveConfig(nova); config=Object.assign({},K.CONFIG_PADRAO,nova); $('tituloApp').textContent=config.nomeIgreja+' · Kids'; toast('aMsg','Ajustes salvos.'); renderHoje(); }
+  catch(e){ msg('aMsg','Erro ao salvar: '+e.message); }
+};
+$('aTeste').onclick=()=>{
+  const c={id:'t',familiaId:'t',nomeCrianca:'Criança Exemplo',nascimento:`${new Date().getFullYear()-5}-01-01`,alergias:'Amendoim',obs:'Etiqueta de teste',
+    sala:'Kids',responsavel:'Responsável Exemplo',telefone:'11999990000',codigo:'AB7K'};
+  K.imprimirEtiquetas([c],{nomeIgreja:$('aIgreja').value,nomeEvento:$('aEvento').value,etiqueta:{larguraMm:+$('aLarg').value||62,alturaMm:+$('aAlt').value||100}});
+};
+$('aLimpar').onclick=async()=>{ if(confirm('Apagar TODOS os dados de demonstração?')){ await K.db.limparTudo(); location.reload(); } };
+
+/* ----- login / início ----- */
+$('lBtn').onclick=async()=>{ msg('lMsg'); try{ await K.db.signIn($('lEmail').value.trim(),$('lSenha').value); }catch(e){ msg('lMsg','E-mail ou senha incorretos.'); } };
+$('btnSair').onclick=()=>K.db.signOut();
+function parar(){ unsubs.forEach(f=>f&&f()); unsubs=[]; }
+K.pronto.then(()=>{
+  if(K.DEMO){ $('demo').style.display='block'; }
+  K.db.onAuth(async(u)=>{
+    parar();
+    $('vLogin').style.display=u?'none':'block'; $('vApp').style.display=u?'block':'none';
+    $('btnSair').style.display=(u&&!K.DEMO)?'':'none';
+    if(!u) return;
+    config=await K.db.getConfig(); $('tituloApp').textContent=config.nomeIgreja+' · Kids'; renderAjustes();
+    unsubs.push(K.db.watchFamilias(l=>{ familias=l; renderFamilias(); renderRapido(); }));
+    unsubs.push(K.db.watchCheckinsDia(K.hoje(),l=>{ checkinsHoje=l; renderHoje(); renderRapido(); }));
+  });
+}).catch(e=>{ document.body.innerHTML='<p style="padding:30px">Não foi possível iniciar. Verifique a internet e recarregue.</p>'; console.error(e); });
+})();
+</script>
+</body>
+</html>

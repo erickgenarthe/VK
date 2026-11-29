@@ -1,0 +1,10 @@
+{
+  "name": "Kids Check-in",
+  "short_name": "Kids",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#f5f1e8",
+  "theme_color": "#0f766e",
+  "icons": []
+}

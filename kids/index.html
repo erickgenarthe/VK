@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.json">
+<title>Kids Check-in</title>
+<style>
+:root{--bg:#f5f1e8;--card:#fff;--ink:#1c2b2a;--mut:#5f6f6d;--pri:#0f766e;--pri-ink:#fff;--acc:#f59e0b;--err:#b91c1c;--line:#d9d2c1;--ok:#15803d}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:20px;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+input,textarea{-webkit-user-select:text;user-select:text}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;max-width:760px;margin:0 auto}
+.view{display:none;width:100%;flex-direction:column;gap:18px;align-items:stretch}
+.view.on{display:flex}
+h1{font-size:2rem;margin:0;text-align:center;line-height:1.15}
+h2{font-size:1.5rem;margin:0}
+p{margin:0;color:var(--mut)}
+.center{text-align:center}
+.logo{font-size:3.5rem;text-align:center}
+.btn{font:inherit;font-weight:700;border:0;border-radius:18px;padding:22px 20px;min-height:72px;background:var(--pri);color:var(--pri-ink);cursor:pointer;width:100%}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:#fff;color:var(--pri);border:3px solid var(--pri)}
+.btn.link{background:transparent;color:var(--mut);min-height:48px;padding:8px;font-weight:600}
+.btn.acc{background:var(--acc);color:#1c1300}
+.btn:disabled{opacity:.5}
+.grande{font-size:1.5rem;padding:30px 20px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px}
+label{display:block;font-weight:700;font-size:.9rem;margin-bottom:6px;color:var(--mut)}
+input[type=text],input[type=tel],input[type=email],input[type=password],input[type=date],textarea{font:inherit;width:100%;padding:16px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus{outline:3px solid var(--pri);border-color:var(--pri)}
+textarea{resize:none;height:64px}
+.msg{padding:14px 16px;border-radius:14px;font-weight:600;display:none}
+.msg.on{display:block}
+.msg.err{background:#fee2e2;color:var(--err)}
+.msg.ok{background:#dcfce7;color:var(--ok)}
+.display{font-size:2.6rem;font-weight:800;letter-spacing:.2em;text-align:center;min-height:72px;padding:10px;border:3px solid var(--line);border-radius:18px;background:#fff;font-variant-numeric:tabular-nums;overflow:hidden}
+.display.vazio{color:#b8b19f;font-size:1.2rem;letter-spacing:0;display:flex;align-items:center;justify-content:center}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.keys button{font:inherit;font-size:2rem;font-weight:700;min-height:78px;border-radius:18px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.keys button:active{background:#e8e2d2}
+.keys .ap{font-size:1.2rem;color:var(--err)}
+.crianca{display:flex;gap:14px;align-items:center;cursor:pointer;border:3px solid var(--line);background:#fff;border-radius:18px;padding:18px}
+.crianca.sel{border-color:var(--pri);background:#ecfdf5}
+.crianca.dentro{opacity:.6;cursor:default;background:#f1efe6}
+.crianca .box{width:40px;height:40px;border-radius:12px;border:3px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#fff;flex:none}
+.crianca.sel .box{background:var(--pri);border-color:var(--pri)}
+.crianca b{font-size:1.25rem}
+.crianca small{display:block;color:var(--mut);font-size:.9rem}
+.tag{display:inline-block;background:#fef3c7;color:#92400e;border-radius:8px;padding:2px 8px;font-size:.8rem;font-weight:700;margin-top:4px}
+.kid-form{border:2px dashed var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px;position:relative}
+.kid-form .rm{position:absolute;right:8px;top:6px;background:none;border:0;font-size:1.6rem;color:var(--err);cursor:pointer}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+.cons{display:flex;gap:14px;align-items:flex-start;font-size:.9rem;color:var(--mut);line-height:1.35}
+.cons input{width:30px;height:30px;flex:none;margin-top:2px;accent-color:var(--pri)}
+.codebox{text-align:center;background:#fff;border:3px dashed var(--acc);border-radius:20px;padding:18px}
+.codebox .n{font-size:4.5rem;font-weight:900;letter-spacing:.12em;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.1}
+.banner{background:#fef3c7;color:#92400e;font-size:.8rem;font-weight:700;text-align:center;padding:6px;position:fixed;top:0;left:0;right:0}
+.sair{position:fixed;right:8px;bottom:8px;opacity:.25;font-size:.8rem;background:none;border:0;color:var(--ink);padding:10px}
+</style>
+</head>
+<body>
+<div class="banner" id="demoBanner" style="display:none">MODO DEMONSTRAÇÃO — dados salvos só neste navegador (telefone de teste 11999990000 · código 1234)</div>
+<main>
+
+  <!-- Configuração do aparelho (só quando o Firebase está ligado e ninguém entrou) -->
+  <section class="view" id="v-login">
+    <div class="logo">🔐</div>
+    <h1>Configurar este totem</h1>
+    <p class="center">Entre uma vez com a conta do totem. O aparelho fica conectado.</p>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <div><label for="lEmail">E-mail do totem</label><input type="email" id="lEmail" autocomplete="username"></div>
+      <div><label for="lSenha">Senha</label><input type="password" id="lSenha" autocomplete="current-password"></div>
+      <div class="msg err" id="lMsg"></div>
+      <button class="btn" id="lBtn">Entrar</button>
+    </div>
+  </section>
+
+  <!-- Início -->
+  <section class="view" id="v-home">
+    <div class="logo">🧸</div>
+    <h1 id="hTitulo">Bem-vindos!</h1>
+    <p class="center" id="hSub">Check-in das crianças</p>
+    <button class="btn grande" data-go="codigo">Já tenho cadastro</button>
+    <button class="btn sec grande" data-go="cadastro">Primeira vez aqui</button>
+  </section>
+
+  <!-- Código / telefone -->
+  <section class="view" id="v-codigo">
+    <h2 class="center">Digite seu código rápido<br>ou seu telefone</h2>
+    <div class="display vazio" id="kDisplay">Código de 4 dígitos ou telefone com DDD</div>
+    <div class="msg err" id="kMsg"></div>
+    <div class="keys" id="keys"></div>
+    <button class="btn grande" id="kOk">Entrar</button>
+    <button class="btn link" data-go="home">← Voltar</button>
+  </section>
+
+  <!-- Cadastro -->
+  <section class="view" id="v-cadastro">
+    <h2 class="center">Primeira vez aqui? Bem-vindo(a)! 💛</h2>
+    <p class="center">Cadastro rápido — só uma vez, sem baixar nada.</p>
+    <div class="card" style="display:flex;flex-direction:column;gap:14px">
+      <div><label for="cNome">Seu nome (responsável)</label><input type="text" id="cNome" autocomplete="off"></div>
+      <div><label for="cTel">Seu telefone com DDD</label><input type="tel" id="cTel" inputmode="numeric" autocomplete="off" placeholder="(11) 99999-0000"></div>
+    </div>
+    <h2>Seus filhos</h2>
+    <div id="kids" style="display:flex;flex-direction:column;gap:14px"></div>
+    <button class="btn sec" id="addKid">+ Adicionar outra criança</button>
+    <label class="cons"><input type="checkbox" id="cCons"><span>Autorizo o uso dos dados meus e das crianças apenas para o cuidado e a segurança no ministério infantil, e o contato em caso de necessidade.</span></label>
+    <div class="msg err" id="cMsg"></div>
+    <button class="btn grande" id="cOk">Concluir cadastro</button>
+    <button class="btn link" data-go="home">← Voltar</button>
+  </section>
+
+  <!-- Escolher crianças -->
+  <section class="view" id="v-escolher">
+    <div class="codebox" id="novoCodigo" style="display:none">
+      <p>Seu código rápido para as próximas vezes:</p>
+      <div class="n" id="novoCodigoN"></div>
+      <p>(ou use seu telefone)</p>
+    </div>
+    <h2 id="eOla">Olá!</h2>
+    <p>Toque nas crianças que vão entrar agora:</p>
+    <div id="eLista" style="display:flex;flex-direction:column;gap:12px"></div>
+    <div class="msg err" id="eMsg"></div>
+    <button class="btn grande" id="eOk">Confirmar e imprimir etiquetas</button>
+    <button class="btn link" data-go="home">Cancelar</button>
+  </section>
+
+  <!-- Final -->
+  <section class="view" id="v-final">
+    <div class="logo">✅</div>
+    <h1>Tudo certo!</h1>
+    <p class="center">Pegue as etiquetas na impressora. Cole a da criança na roupa e guarde a sua para a retirada.</p>
+    <div class="codebox"><p>Código de retirada</p><div class="n" id="fCodigo"></div></div>
+    <div id="fLista" class="card"></div>
+    <button class="btn grande" id="fOk">Concluir</button>
+  </section>
+</main>
+<button class="sair" id="sair" title="Toque 5 vezes para sair do totem" style="display:none">sair</button>
+
+<script src="config.js"></script>
+<script src="shared.js"></script>
+<script>
+(function(){
+'use strict';
+const K = Kids, $ = (id)=>document.getElementById(id);
+let config = K.CONFIG_PADRAO, familia = null, idle = null, entradaBuf = '';
+
+function ir(nome){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id==='v-'+nome));
+  clearTimeout(idle);
+  if(nome==='home'){ entradaBuf=''; atualizaDisplay(); familia=null; }
+  if(nome==='codigo'){ entradaBuf=''; atualizaDisplay(); msg('kMsg'); }
+  if(nome==='cadastro'){ iniciaCadastro(); }
+  if(nome!=='home'&&nome!=='login'&&nome!=='final') idle=setTimeout(()=>ir('home'), 120000);
+  if(nome==='final') idle=setTimeout(()=>ir('home'), 25000);
+  window.scrollTo(0,0);
+}
+function msg(id, texto){ const e=$(id); e.textContent=texto||''; e.classList.toggle('on', !!texto); }
+document.addEventListener('click', e=>{
+  const b=e.target.closest('[data-go]'); if(b) ir(b.dataset.go);
+  if(!document.querySelector('#v-home.on, #v-login.on, #v-final.on')){ clearTimeout(idle); idle=setTimeout(()=>ir('home'),120000); }
+});
+document.addEventListener('input', ()=>{ if(!document.querySelector('#v-home.on, #v-login.on, #v-final.on')){ clearTimeout(idle); idle=setTimeout(()=>ir('home'),120000); } });
+
+/* ----- teclado numérico ----- */
+const keys=$('keys');
+['1','2','3','4','5','6','7','8','9','apagar','0','limpar'].forEach(k=>{
+  const b=document.createElement('button'); b.type='button';
+  if(k==='apagar'){ b.textContent='⌫'; b.className='ap'; b.onclick=()=>{ entradaBuf=entradaBuf.slice(0,-1); atualizaDisplay(); }; }
+  else if(k==='limpar'){ b.textContent='Limpar'; b.className='ap'; b.onclick=()=>{ entradaBuf=''; atualizaDisplay(); }; }
+  else { b.textContent=k; b.onclick=()=>{ if(entradaBuf.length<13){ entradaBuf+=k; atualizaDisplay(); } }; }
+  keys.appendChild(b);
+});
+function atualizaDisplay(){
+  const d=$('kDisplay');
+  if(!entradaBuf){ d.className='display vazio'; d.textContent='Código de 4 dígitos ou telefone com DDD'; return; }
+  d.className='display';
+  d.textContent = entradaBuf.length>4 ? K.formataTelefone(entradaBuf) || entradaBuf : entradaBuf;
+}
+$('kOk').onclick = async ()=>{
+  msg('kMsg');
+  const d=K.soDigitos(entradaBuf);
+  if(d.length!==4 && K.normalizaTelefone(d).length<10){ msg('kMsg','Digite o código de 4 dígitos ou o telefone completo com DDD.'); return; }
+  try{
+    const f=await K.db.findFamilia(d);
+    if(!f){ msg('kMsg','Não encontramos esse cadastro. Confira o número ou toque em “Voltar” e faça o cadastro.'); return; }
+    abrirFamilia(f, false);
+  }catch(e){ msg('kMsg','Sem conexão com o sistema. Chame alguém da equipe.'); console.error(e); }
+};
+
+/* ----- cadastro ----- */
+function novoKidForm(){
+  const w=document.createElement('div'); w.className='kid-form';
+  w.innerHTML=`<button type="button" class="rm" aria-label="Remover">×</button>
+    <div><label>Nome da criança</label><input type="text" class="kn" autocomplete="off"></div>
+    <div class="row">
+      <div><label>Data de nascimento</label><input type="date" class="kd"></div>
+      <div><label>Alergias (se tiver)</label><input type="text" class="ka" autocomplete="off"></div>
+    </div>
+    <div><label>Observações (remédio, medo, etc.)</label><input type="text" class="ko" autocomplete="off"></div>`;
+  w.querySelector('.rm').onclick=()=>{ if($('kids').children.length>1) w.remove(); };
+  $('kids').appendChild(w);
+}
+function iniciaCadastro(){
+  ['cNome','cTel'].forEach(i=>$(i).value=''); $('cCons').checked=false; msg('cMsg');
+  $('kids').innerHTML=''; novoKidForm();
+}
+$('addKid').onclick=novoKidForm;
+$('cOk').onclick=async ()=>{
+  msg('cMsg');
+  if(!$('cCons').checked){ msg('cMsg','Marque a autorização para continuar.'); return; }
+  const criancas=[...$('kids').children].map(w=>({
+    nome:w.querySelector('.kn').value, nascimento:w.querySelector('.kd').value,
+    alergias:w.querySelector('.ka').value, obs:w.querySelector('.ko').value }));
+  $('cOk').disabled=true;
+  try{
+    const f=await K.registrarFamilia({responsavel:$('cNome').value, telefone:$('cTel').value, criancas, consentimento:true});
+    abrirFamilia(f, true);
+  }catch(e){
+    msg('cMsg', e.codigo==='DUPLICADO' ? 'Esse telefone já tem cadastro. Toque em “Voltar” e use “Já tenho cadastro”.' : e.message);
+  }finally{ $('cOk').disabled=false; }
+};
+
+/* ----- escolher e confirmar ----- */
+let selecionadas=new Set(), dentro=new Set();
+async function abrirFamilia(f, recemCadastrada){
+  familia=f; msg('eMsg');
+  const hoje=await K.db.getCheckinsDia(K.hoje());
+  dentro=new Set(hoje.filter(c=>c.familiaId===f.id && !c.saida).map(c=>c.criancaId));
+  selecionadas=new Set(f.criancas.filter(c=>!dentro.has(c.id)).map(c=>c.id));
+  $('eOla').textContent='Olá, '+K.primeiroNome(f.responsavel)+'!';
+  $('novoCodigo').style.display=recemCadastrada?'block':'none';
+  $('novoCodigoN').textContent=f.codigo;
+  renderCriancas(); ir('escolher');
+}
+function renderCriancas(){
+  const box=$('eLista'); box.innerHTML='';
+  familia.criancas.forEach(c=>{
+    const jaDentro=dentro.has(c.id), sel=selecionadas.has(c.id);
+    const d=document.createElement('div');
+    d.className='crianca'+(sel?' sel':'')+(jaDentro?' dentro':'');
+    d.innerHTML=`<div class="box">${sel?'✓':''}</div><div><b>${K.esc(c.nome)}</b><small>${K.esc(K.idadeTexto(c.nascimento))} · ${K.esc(K.salaPara(c,config))}</small>${jaDentro?'<span class="tag">Já está na sala</span>':''}${c.alergias?`<span class="tag">⚠ ${K.esc(c.alergias)}</span>`:''}</div>`;
+    if(!jaDentro) d.onclick=()=>{ selecionadas.has(c.id)?selecionadas.delete(c.id):selecionadas.add(c.id); renderCriancas(); };
+    box.appendChild(d);
+  });
+  $('eOk').disabled=!selecionadas.size;
+}
+$('eOk').onclick=async ()=>{
+  if(!selecionadas.size) return;
+  $('eOk').disabled=true; msg('eMsg');
+  try{
+    const r=await K.fazerCheckin(familia,[...selecionadas],'totem');
+    if(!r.checkins.length){ msg('eMsg','Essas crianças já estão na sala.'); return; }
+    K.imprimirEtiquetas(r.checkins, r.config);
+    $('fCodigo').textContent=r.codigo;
+    $('fLista').innerHTML=r.checkins.map(c=>`<div><b>${K.esc(c.nomeCrianca)}</b> — ${K.esc(c.sala)}</div>`).join('');
+    ir('final');
+  }catch(e){ msg('eMsg','Não foi possível fazer o check-in. Chame alguém da equipe.'); console.error(e); }
+  finally{ $('eOk').disabled=!selecionadas.size; }
+};
+$('fOk').onclick=()=>ir('home');
+
+/* ----- login do aparelho / sair ----- */
+$('lBtn').onclick=async ()=>{
+  msg('lMsg');
+  try{ await K.db.signIn($('lEmail').value.trim(), $('lSenha').value); }
+  catch(e){ msg('lMsg','E-mail ou senha incorretos.'); }
+};
+let toques=0, tt=null;
+$('sair').onclick=()=>{ toques++; clearTimeout(tt); tt=setTimeout(()=>toques=0,2500);
+  if(toques>=5){ toques=0; if(confirm('Desconectar este totem?')) K.db.signOut(); } };
+
+/* ----- início ----- */
+K.pronto.then(()=>{
+  if(K.DEMO) $('demoBanner').style.display='block';
+  K.db.onAuth(async (u)=>{
+    if(!u){ $('sair').style.display='none'; ir('login'); return; }
+    $('sair').style.display=K.DEMO?'none':'block';
+    try{
+      config=await K.db.getConfig();
+      $('hTitulo').textContent='Bem-vindos à '+config.nomeIgreja+'!';
+      $('hSub').textContent=config.nomeEvento+' · check-in das crianças';
+    }catch(e){ console.error(e); }
+    ir('home');
+  });
+}).catch(e=>{
+  document.querySelector('main').innerHTML='<h1>Sem conexão</h1><p class="center">Não foi possível iniciar. Verifique a internet e recarregue a página.</p>';
+  console.error(e);
+});
+})();
+</script>
+</body>
+</html>
