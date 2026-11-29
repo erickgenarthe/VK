@@ -16,10 +16,12 @@ kids/
 
 ## Identidade visual
 
-Segue o painel de check-in do Videira Kids: fontes **Fredoka** e **Nunito**,
-fundo claro com a logo esmaecida, faixa âmbar, cartões arredondados, modo
-escuro automático e as cores das salas (Ninho, Arca, Reino, Safári, Connect).
-Logo e imagens das salas estão em `kids/assets/`.
+Baseada no Instagram @videirakids e no painel de check-in: fundo creme, roxo,
+amarelo, azul e coral; títulos grossos em roxo com sombra amarela (Baloo 2),
+texto em Nunito; pílula amarela, formas arredondadas nos cantos (assets
+`deco-*.svg`), raios de sol amarelos com a logo na tela inicial, faixa amarela
+e as cores das salas do painel (Ninho, Arca, Reino, Safári, Connect). Modo
+escuro automático. Logo e imagens das salas em `kids/assets/`.
 
 Faixas de idade padrão (anos completos, ajustáveis em Ajustes): Ninho 0–1, Arca 2–3,
 Reino 4–5, Safári 6–7, Connect 8–11.
