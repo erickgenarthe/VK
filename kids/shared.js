@@ -14,6 +14,14 @@
     nomeEvento: 'VIDEIRA KIDS', // marca impressa na etiqueta
     etiqueta: { larguraMm: 90, alturaMm: 29 }, // mesmo modelo do check-in de voluntários (paisagem)
     // Salas do painel. Faixas de idade em anos completos; ajustáveis em Ajustes.
+    // Reunioes criadas sozinhas toda semana (diaSemana 0 = domingo). Em modo demonstracao valem todo dia.
+    modelos: [
+      { id: 'm-ninho-17', nome: 'Ninho 17h', sala: 'Ninho', diaSemana: 0, inicio: '17:00', fim: '18:30', max: 15 },
+      { id: 'm-arca-17', nome: 'Arca 17h', sala: 'Arca', diaSemana: 0, inicio: '17:00', fim: '18:30', max: 20 },
+      { id: 'm-reino-17', nome: 'Reino 17h', sala: 'Reino', diaSemana: 0, inicio: '17:00', fim: '18:30', max: 25 },
+      { id: 'm-safari-17', nome: 'Safári 17h', sala: 'Safári', diaSemana: 0, inicio: '17:00', fim: '18:30', max: 25 },
+      { id: 'm-connect-17', nome: 'Connect 17h', sala: 'Connect', diaSemana: 0, inicio: '17:00', fim: '18:30', max: 30 },
+    ],
     salas: [
       { nome: 'Ninho', de: 0, ate: 1 },
       { nome: 'Arca', de: 2, ate: 3 },
@@ -153,9 +161,16 @@
     async addCheckins(arr) { lsSet('checkins', lsGet('checkins', []).concat(arr)); },
     async updateCheckin(id, patch) { lsSet('checkins', lsGet('checkins', []).map((c) => (c.id === id ? Object.assign({}, c, patch) : c))); },
     async getCheckinsPeriodo(a, b) { return lsGet('checkins', []).filter((c) => c.dia >= a && c.dia <= b); },
+    async getReunioesDia(dia) { return lsGet('reunioes', []).filter((r) => r.dia === dia); },
+    watchReunioes(desde, cb) { const f = () => cb(lsGet('reunioes', []).filter((r) => r.dia >= desde)); f(); return ouvir('reunioes', f); },
+    async saveReuniao(r) {
+      const l = lsGet('reunioes', []); const i = l.findIndex((x) => x.id === r.id);
+      if (i >= 0) l[i] = r; else l.push(r); lsSet('reunioes', l);
+    },
+    async deleteReuniao(id) { lsSet('reunioes', lsGet('reunioes', []).filter((r) => r.id !== id)); },
     async getConfig() { return Object.assign({}, CONFIG_PADRAO, lsGet('config', {})); },
     async saveConfig(c) { lsSet('config', c); },
-    async limparTudo() { ['familias', 'checkins', 'config', 'semeado', 'semeado2'].forEach((k) => localStorage.removeItem(LS + k)); emit('familias'); emit('checkins'); },
+    async limparTudo() { ['familias', 'checkins', 'reunioes', 'config', 'semeado', 'semeado2'].forEach((k) => localStorage.removeItem(LS + k)); emit('familias'); emit('checkins'); emit('reunioes'); },
   };
 
   /* ---------- armazenamento: FIREBASE ---------- */
@@ -206,6 +221,10 @@
       async getCheckinsPeriodo(a, b) {
         return snapList(await fs.collection('checkins').where('dia', '>=', a).where('dia', '<=', b).get());
       },
+      async getReunioesDia(dia) { return snapList(await fs.collection('reunioes').where('dia', '==', dia).get()); },
+      watchReunioes(desde, cb) { return fs.collection('reunioes').where('dia', '>=', desde).onSnapshot((s) => cb(snapList(s))); },
+      saveReuniao(r) { return fs.collection('reunioes').doc(r.id).set(r); },
+      deleteReuniao(id) { return fs.collection('reunioes').doc(id).delete(); },
       async getConfig() {
         const d = await fs.collection('config').doc('geral').get();
         return Object.assign({}, CONFIG_PADRAO, d.exists ? d.data() : {});
@@ -253,29 +272,85 @@
     return fam;
   }
 
-  async function fazerCheckin(familia, criancaIds, origem) {
+  /* ---------- reunioes (por culto e por sala) ---------- */
+  const minutos = (hhmm) => { const [h, m] = String(hhmm || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+
+  // cria, de forma idempotente (id fixo), as reunioes automaticas do dia
+  async function garantirReunioes(dia, config) {
+    const lista = await db.getReunioesDia(dia);
+    const dow = new Date(dia + 'T00:00:00').getDay();
+    for (const m of (config.modelos || [])) {
+      if (!(DEMO || m.diaSemana === '*' || Number(m.diaSemana) === dow)) continue;
+      const id = `${m.id}_${dia}`;
+      if (lista.some((r) => r.id === id)) continue;
+      const r = { id, modeloId: m.id, dia, nome: m.nome, sala: m.sala, inicio: m.inicio, fim: m.fim, max: m.max || 0, status: 'aberta', automatica: true };
+      await db.saveReuniao(r); lista.push(r);
+    }
+    return lista;
+  }
+
+  // entre varias reunioes abertas da mesma sala, a que esta acontecendo (ou a mais proxima)
+  function escolheReuniao(abertas, agora) {
+    const t = agora != null ? agora : (() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); })();
+    const dist = (r) => { const a = minutos(r.inicio), b = r.fim ? minutos(r.fim) : a + 90; return t < a ? a - t : t > b ? t - b : 0; };
+    return abertas.slice().sort((x, y) => dist(x) - dist(y) || minutos(x.inicio) - minutos(y.inicio))[0];
+  }
+
+  const presentesDe = (checkins, reuniaoId) => checkins.filter((c) => c.reuniaoId === reuniaoId && !c.saida).length;
+
+  async function fazerCheckin(familia, criancaIds, origem, opts) {
+    opts = opts || {};
     const dia = hoje();
-    const [config, existentes] = await Promise.all([db.getConfig(), db.getCheckinsDia(dia)]);
+    const config = await db.getConfig();
+    const reunioes = await garantirReunioes(dia, config);
+    const existentes = await db.getCheckinsDia(dia);
     const ativos = existentes.filter((c) => !c.saida);
     const daFamilia = ativos.filter((c) => c.familiaId === familia.id);
+    const jaDentro = new Set(daFamilia.map((c) => c.criancaId));
+    let seq = existentes.reduce((m, c) => Math.max(m, c.seq || 0), 0);
+    const novos = [], bloqueadas = [];
+
+    for (const c of familia.criancas) {
+      if (!criancaIds.includes(c.id) || jaDentro.has(c.id)) continue;
+      const sala = salaPara(c, config);
+      let r;
+      if (opts.reuniaoId) {
+        r = reunioes.find((x) => x.id === opts.reuniaoId);
+      } else {
+        const daSala = reunioes.filter((x) => x.sala === sala);
+        const abertas = daSala.filter((x) => x.status !== 'fechada');
+        if (!daSala.length) {
+          const d = new Date();
+          r = { id: uid(), dia, nome: `${sala} (avulsa)`, sala, inicio: `${pad(d.getHours())}:${pad(d.getMinutes())}`, fim: '', max: 0, status: 'aberta', avulsa: true };
+          await db.saveReuniao(r); reunioes.push(r);
+        } else if (!abertas.length) { bloqueadas.push({ crianca: c, sala, motivo: 'fechada' }); continue; }
+        else r = escolheReuniao(abertas);
+      }
+      if (!r || r.status === 'fechada') { bloqueadas.push({ crianca: c, sala: r ? r.sala : sala, motivo: 'fechada' }); continue; }
+      if (r.max > 0 && presentesDe(existentes.concat(novos), r.id) >= r.max) { bloqueadas.push({ crianca: c, sala: r.sala, motivo: 'lotada' }); continue; }
+      novos.push({
+        id: uid(), dia, seq: ++seq, familiaId: familia.id, criancaId: c.id,
+        nomeCrianca: c.nome, nascimento: c.nascimento, alergias: c.alergias || '', obs: c.obs || '',
+        sala: r.sala, reuniaoId: r.id, reuniaoNome: r.nome,
+        responsavel: familia.responsavel, telefone: familia.telefone,
+        entrada: new Date().toISOString(), saida: null, origem: origem || 'totem',
+      });
+    }
+
     let codigo = daFamilia[0] && daFamilia[0].codigo;
-    if (!codigo) {
+    if (!codigo && novos.length) {
       const usados = new Set(ativos.map((c) => c.codigo));
       do { codigo = codigoRetirada(); } while (usados.has(codigo));
     }
-    const jaDentro = new Set(daFamilia.map((c) => c.criancaId));
-    let seq = existentes.reduce((m, c) => Math.max(m, c.seq || 0), 0);
-    const novos = familia.criancas
-      .filter((c) => criancaIds.includes(c.id) && !jaDentro.has(c.id))
-      .map((c) => ({
-        id: uid(), dia, seq: ++seq, familiaId: familia.id, criancaId: c.id,
-        nomeCrianca: c.nome, nascimento: c.nascimento,
-        alergias: c.alergias || '', obs: c.obs || '', sala: salaPara(c, config),
-        responsavel: familia.responsavel, telefone: familia.telefone,
-        codigo, entrada: new Date().toISOString(), saida: null, origem: origem || 'totem',
-      }));
+    novos.forEach((n) => { n.codigo = codigo; });
     if (novos.length) await db.addCheckins(novos);
-    return { codigo, checkins: novos, config };
+    return { codigo, checkins: novos, bloqueadas, config };
+  }
+
+  async function transferirCheckin(checkin, reuniao) {
+    const patch = { reuniaoId: reuniao.id, reuniaoNome: reuniao.nome, sala: reuniao.sala };
+    await db.updateCheckin(checkin.id, patch);
+    return Object.assign({}, checkin, patch);
   }
 
   async function fazerCheckout(checkin, codigoDigitado, forcar) {
@@ -428,7 +503,7 @@
     DEMO, db, pronto, CONFIG_PADRAO, confirma, avisa,
     uid, hoje, hora, soDigitos, normalizaTelefone, formataTelefone, esc, semAcento, primeiroNome,
     idadeAnos, idadeTexto, salaPara, infoSala, chipSala, codigoRetirada,
-    validaFamilia, registrarFamilia, fazerCheckin, fazerCheckout,
+    validaFamilia, registrarFamilia, fazerCheckin, fazerCheckout, garantirReunioes, escolheReuniao, transferirCheckin, presentesDe, minutos,
     htmlEtiquetas, imprimirEtiquetas, qrDataUrl, urlSaida, codigoRapidoLivre,
   };
 })(window);

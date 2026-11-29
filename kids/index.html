@@ -358,10 +358,11 @@ $('eOk').onclick=async ()=>{
   $('eOk').disabled=true; msg('eMsg');
   try{
     const r=await K.fazerCheckin(familia,[...selecionadas],'totem');
-    if(!r.checkins.length){ msg('eMsg','Essas crianças já estão na sala.'); return; }
+    const aviso=(r.bloqueadas||[]).map(b=>K.primeiroNome(b.crianca.nome)+': sala '+b.sala+(b.motivo==='lotada'?' lotada':' fechada')).join(' · ');
+    if(!r.checkins.length){ msg('eMsg', aviso ? aviso+'. Procure a equipe, por favor.' : 'Essas crianças já estão na sala.'); return; }
     K.imprimirEtiquetas(r.checkins, r.config);
     $('fCodigo').textContent=r.codigo;
-    $('fLista').innerHTML=r.checkins.map(c=>`<div><b>${K.esc(c.nomeCrianca)}</b> ${K.chipSala(c.sala)}</div>`).join('');
+    $('fLista').innerHTML=r.checkins.map(c=>`<div><b>${K.esc(c.nomeCrianca)}</b> ${K.chipSala(c.sala)}</div>`).join('')+(aviso?`<div style="margin-top:10px;color:var(--err);font-weight:800">Atenção: ${K.esc(aviso)}. Procure a equipe.</div>`:'');
     const seg=t0&&!recem?Math.round((Date.now()-t0)/1000):0;
     $('fTempo').hidden=!(seg>0&&seg<180); $('fTempo').textContent='Check-in feito em '+seg+' segundos';
     ir('final');

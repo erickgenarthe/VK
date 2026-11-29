@@ -40,18 +40,33 @@ Reino 4–5, Safári 6–7, Connect 8–11.
 
 Sem login com senha e sem aplicativo para baixar.
 
-## O que a equipe faz (admin)
+## O que a equipe faz (admin) — formato do MyKids
 
-- **Hoje:** quem está na sala agora, por sala, com busca. **Saída** exige o
-  código da etiqueta (dá para liberar sem código, com confirmação).
-  Reimprime etiqueta.
-- **Chamar no WhatsApp:** botão em cada criança presente. Escolha o motivo (precisa de você, febre, fralda, machucado, hora de retirar, outro), edite a mensagem e abra o WhatsApp do responsável. O horário do chamado fica registrado. É um link `wa.me`: a equipe toca em enviar; envio automático exigiria a API oficial do WhatsApp Business.
-- **Check-in rápido:** busca por nome da criança/responsável, telefone ou
-  código rápido, e faz o check-in + etiqueta no balcão. Também cadastra família.
-- **Famílias:** editar, adicionar/remover criança, ajustar sala manualmente,
-  excluir.
-- **Relatório:** período + download em CSV.
-- **Ajustes:** nome da igreja/evento, tamanho da etiqueta, salas por idade.
+Navegação inferior: **Início · Reuniões · Check-in · Mais**.
+
+- **Início:** atalhos, contagem do dia e por sala, **primeira visita da semana**
+  (com botão de boas-vindas no WhatsApp), **aniversariantes da semana**
+  (botão Parabenizar) e gráfico de **frequência**.
+- **Reuniões:** abas **Abertas / Previstas / Fechadas**, agrupadas por mês, com
+  contador `presentes/limite`. O botão **+** cria uma reunião (descrição, sala,
+  data, início, término, limite de crianças, repetir semanalmente N vezes).
+- **Detalhe da sala:** **Fechar sala / Reabrir**, **Check-in na sala**, Editar
+  reunião, **Enviar resumo** (copia ou manda no WhatsApp), Informações, busca
+  por nome ou código da etiqueta e a lista de crianças. No ⋮ de cada criança:
+  ver detalhes da criança e da presença, **Chamar o responsável (WhatsApp)**,
+  reimprimir etiqueta, **transferir criança** (com ou sem reimpressão) e dar saída.
+- **Check-in:** busca por **Responsável** ou por **Criança**; pode ser feito
+  direto numa sala (faixa amarela "Check-in na sala").
+- **Mais:** Famílias, Relatório (CSV) e Ajustes (etiqueta, salas por idade).
+
+### Como o totem escolhe a reunião
+A criança entra na reunião aberta da **sala da sua idade** que está acontecendo
+agora (ou a mais próxima do horário). Se a sala estiver **fechada** ou
+**lotada**, o totem avisa a família para procurar a equipe. Se ainda não existir
+reunião da sala no dia, o totem cria uma "avulsa" para não travar a portaria.
+
+As reuniões de domingo 17h–18h30 (uma por sala) são criadas automaticamente
+(`modelos` na configuração; em modo demonstração valem todos os dias).
 
 ## Testar agora (modo demonstração)
 
