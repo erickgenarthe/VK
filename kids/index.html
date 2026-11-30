@@ -115,10 +115,12 @@ main{z-index:1}
 
 /* ---- faixas de marca: a decoracao vive em faixas reservadas e NUNCA atras de texto ---- */
 .brand{position:relative;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;height:64px;background:var(--card);border-bottom:5px solid var(--acc)}
-.brand .brand-logo{position:relative;z-index:1;height:42px;width:auto}
+.brand .logo-wrap{display:flex;position:relative;z-index:1}
+.brand .brand-logo{display:block;height:42px;width:auto}
 body.hero-on .brand{height:clamp(200px,29vh,280px);border-bottom:0;border-radius:0 0 40px 40px;box-shadow:0 14px 26px -16px rgba(60,10,70,.7);
   background:radial-gradient(circle at 90% 4%,transparent 0 62px,rgba(249,207,0,.9) 63px 68px,transparent 69px),radial-gradient(circle at 90% 4%,rgba(255,255,255,.07) 0 62px,transparent 63px),radial-gradient(circle at 4% 104%,rgba(255,255,255,.10) 0 110px,transparent 111px),radial-gradient(circle at 14% 24%,rgba(106,171,228,.65) 0 6px,transparent 7px),radial-gradient(circle at 84% 78%,rgba(255,255,255,.22) 0 4px,transparent 5px),linear-gradient(155deg,#a42cb8 0%,#8b1a9c 48%,#5f1470 100%)}
-body.hero-on .brand .brand-logo{height:76%;aspect-ratio:1;width:auto;object-fit:contain;padding:5%;border-radius:50%;background:var(--bg);box-shadow:0 0 0 6px rgba(255,255,255,.75),var(--shadow)}
+body.hero-on .brand .logo-wrap{height:76%;aspect-ratio:1;border-radius:50%;background:var(--bg);box-shadow:0 0 0 6px rgba(255,255,255,.75),var(--shadow);display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+body.hero-on .brand .brand-logo{width:72%;height:auto}
 /* faixa fina nas cores da logo, so nas telas calmas */
 .foot{display:none;flex:none;height:6px}
 body.hero-on .foot{display:flex}
@@ -142,7 +144,7 @@ body.hero-on .foot{display:flex}
 </head>
 <body>
 <div class="banner" id="demoBanner" style="display:none">MODO DEMONSTRAÇÃO · teste: código 1234</div>
-<header class="brand" id="brand"><img class="brand-logo" src="assets/logo.png" alt="Videira Kids"></header>
+<header class="brand" id="brand"><span class="logo-wrap"><img class="brand-logo" src="assets/logo.png" alt="Videira Kids"></span></header>
 <main>
 
   <!-- Configuração do aparelho (só quando o Firebase está ligado e ninguém entrou) -->
