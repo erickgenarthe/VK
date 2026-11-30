@@ -1,0 +1,7 @@
+{
+  "name": "videira-kids-tour",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test test/*.test.js" },
+  "devDependencies": { "three": "0.160.0" }
+}

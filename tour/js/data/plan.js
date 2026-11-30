@@ -1,0 +1,97 @@
+// Dados da planta do Videira Kids. Medidas em metros, ESTIMADAS a partir do
+// croqui "sem escala" — ajuste aqui depois de conferir no local.
+// x: ao longo do corredor (0 = porta de entrada). z: esquerda de quem entra = negativo.
+
+export const PALETTE = {
+  culto: '#2e9e4f',
+  ninho: '#d9363e',
+  oficina: '#f28c28',
+  brincar: '#8e3aa8',
+  arca: '#2f5fd0',
+  neutro: '#9aa0a6',
+  porta: '#5b6168',
+  piso: '#ecebe6',
+  parede: '#eeede8',
+  azul: '#1fa2d8',
+  verde: '#2fb36a',
+  roxo: '#9b3fa6',
+  laranja: '#f0813a',
+  amarelo: '#f5b82e',
+  rosa: '#e24a8d',
+};
+
+export const WALL_HEIGHT = 2.8;
+export const BUILDING_FLOOR_Y = 0.6; // piso do prédio fica no topo da rampa
+
+export const CORRIDOR = { x0: 0, x1: 20, z0: -1, z1: 1 };
+
+const room = (id, name, side, x0, x1, color, age, caption, known = true) => ({
+  id,
+  name,
+  side,
+  bounds: side === 'left' ? { x0, x1, z0: -5, z1: -1 } : { x0, x1, z0: 1, z1: 5 },
+  door: { x: (x0 + x1) / 2, width: 1 },
+  color,
+  age,
+  caption,
+  known,
+});
+
+export const ROOMS = [
+  room('culto', 'Estação Culto', 'left', 0, 8.4, PALETTE.culto, null,
+    'Aqui as crianças vivem o momento do culto: música, histórias e brincadeiras num palco só delas.'),
+  room('ninho', 'Ninho', 'left', 8.4, 14, PALETTE.ninho, '0 a 1 ano',
+    'O Ninho acolhe os bebês com berços, cercadinho e muito cuidado. "Antes mesmo de formá-lo no ventre, eu o escolhi."'),
+  room('banheiro', 'Banheiro', 'left', 14, 17.2, PALETTE.neutro, null,
+    'Banheiro do Kids, perto das salas para facilitar o dia a dia das crianças.', false),
+  room('farol', 'Farol', 'left', 17.2, 20, PALETTE.neutro, null,
+    'Mais um espaço do Videira Kids para as crianças.', false),
+  room('oficina', 'Estação Oficina', 'right', 0, 5.7, PALETTE.oficina, null,
+    'Na Oficina, cada criança é um artista: mesas, cores e muita criatividade.'),
+  room('brincar', 'Estação Brincar', 'right', 5.7, 11.4, PALETTE.brincar, null,
+    'Sala ampla para brincar, correr e fazer amigos.'),
+  room('arca', 'Arca', 'right', 11.4, 17.2, PALETTE.arca, '2 a 3 anos',
+    'A Arca é o espaço dos pequenos de 2 a 3 anos: tatame macio, brinquedos e atividades.'),
+  room('apoio', 'Sala de apoio', 'right', 17.2, 20, PALETTE.neutro, null,
+    'Espaço de apoio para a equipe que cuida das crianças.', false),
+];
+
+export const OUTDOOR = {
+  ground: { x0: -34, x1: -0.3, z0: -14, z1: 14 },
+  ramp: { x0: -9, x1: -1.5, z0: -1.2, z1: 1.2 },
+  landing: { x0: -1.5, x1: 0, z0: -1.2, z1: 1.2 },
+  tent: { x0: -23, x1: -12, z0: -4.5, z1: 4.5 },
+  desk: { x: -21.5, z: -3.2 },
+  trampoline: { x: -14.5, z: 2, r: 1.6 },
+};
+
+const wp = (id, x, z, kind, roomId = null, neighbors = [], pano = null) =>
+  ({ id, x, z, kind, roomId, neighbors, pano });
+
+// Pontos de parada em frente a cada porta, em ordem de x.
+const doorStops = ROOMS.map((r) => ({ r, x: r.door.x })).sort((a, b) => a.x - b.x || a.r.id.localeCompare(b.r.id));
+
+const chainIds = ['tenda', 'cama-elastica', 'rampa-base', 'rampa-topo', 'entrada',
+  ...doorStops.map((d) => 'c-' + d.r.id)];
+
+const points = [
+  wp('tenda', -25, -1, 'outdoor'),
+  wp('cama-elastica', -17.5, 1.5, 'outdoor'),
+  wp('rampa-base', -9.5, 0, 'ramp'),
+  wp('rampa-topo', -1.5, 0, 'ramp'),
+  wp('entrada', 1, 0, 'corridor'),
+  ...doorStops.map((d) => wp('c-' + d.r.id, d.x, 0, 'corridor')),
+];
+const roomPoints = ROOMS.map((r) => {
+  const b = r.bounds;
+  return wp(r.id, (b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2, 'room', r.id, ['c-' + r.id]);
+});
+
+export const WAYPOINTS = [...points, ...roomPoints];
+const byId = new Map(WAYPOINTS.map((w) => [w.id, w]));
+const link = (a, b) => {
+  if (!byId.get(a).neighbors.includes(b)) byId.get(a).neighbors.push(b);
+  if (!byId.get(b).neighbors.includes(a)) byId.get(b).neighbors.push(a);
+};
+for (let i = 0; i < chainIds.length - 1; i++) link(chainIds[i], chainIds[i + 1]);
+for (const r of ROOMS) link(r.id, 'c-' + r.id);
