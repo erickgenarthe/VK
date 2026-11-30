@@ -75,17 +75,16 @@ const chainIds = ['tenda', 'cama-elastica', 'rampa-base', 'rampa-topo', 'entrada
   ...doorStops.map((d) => 'c-' + d.r.id)];
 
 const points = [
-  wp('tenda', -25, -1, 'outdoor'),
+  wp('tenda', -24.5, 3, 'outdoor'),
   wp('cama-elastica', -17.5, 1.5, 'outdoor'),
   wp('rampa-base', -9.5, 0, 'ramp'),
   wp('rampa-topo', -1.5, 0, 'ramp'),
   wp('entrada', 1, 0, 'corridor'),
   ...doorStops.map((d) => wp('c-' + d.r.id, d.x, 0, 'corridor')),
 ];
-const roomPoints = ROOMS.map((r) => {
-  const b = r.bounds;
-  return wp(r.id, (b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2, 'room', r.id, ['c-' + r.id]);
-});
+// Ponto de parada dentro da sala: logo depois da porta, de frente para o fundo da sala.
+const roomPoints = ROOMS.map((r) =>
+  wp(r.id, r.door.x, r.side === 'left' ? -1.9 : 1.9, 'room', r.id, ['c-' + r.id]));
 
 export const WAYPOINTS = [...points, ...roomPoints];
 const byId = new Map(WAYPOINTS.map((w) => [w.id, w]));

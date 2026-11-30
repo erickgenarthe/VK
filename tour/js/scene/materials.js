@@ -18,7 +18,7 @@ export function makeMaterials() {
     floor: lambert(PALETTE.piso),
     wall: lambert(PALETTE.parede),
     door: lambert(PALETTE.porta),
-    ceiling: lambert('#f4f4f0'),
+    ceiling: basic('#efeeea'),
     light: basic('#ffffff'),
     mural: (color) => basic(color),
     solid: (color) => lambert(color),

@@ -7,8 +7,8 @@ const roomStop = (id, yaw) => ({ waypointId: id, title: room(id).name, text: roo
 
 // yaw: 0 olha para +x (para dentro do prédio); +π/2 olha para +z (direita); −π/2 para −z (esquerda).
 export const TOUR_STOPS = [
-  { waypointId: 'tenda', title: 'Check-in', text: 'Tudo começa aqui, na tenda de check-in: a equipe recebe você e seu filho com carinho e cuida da identificação das crianças.', yaw: 0.6 },
-  { waypointId: 'cama-elastica', title: 'Cama elástica', text: 'Do lado de fora, a cama elástica com rede de proteção faz a alegria da criançada.', yaw: 0.5 },
+  { waypointId: 'tenda', title: 'Check-in', text: 'Tudo começa aqui, na tenda de check-in: a equipe recebe você e seu filho com carinho e cuida da identificação das crianças.', yaw: -1.1 },
+  { waypointId: 'cama-elastica', title: 'Cama elástica', text: 'Do lado de fora, a cama elástica com rede de proteção faz a alegria da criançada.', yaw: 0.2 },
   { waypointId: 'rampa-base', title: 'Rampa de acesso', text: 'A rampa leva até a entrada do Kids, com corrimão e acesso fácil para carrinhos e cadeiras de rodas.', yaw: 0 },
   { waypointId: 'entrada', title: 'Entrada', text: 'Pela porta de vidro você entra no corredor do Videira Kids, cheio de cor e com a frase "viver, amar, servir e se divertir".', yaw: 0 },
   roomStop('culto', -Math.PI / 2),

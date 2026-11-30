@@ -50,7 +50,7 @@ function buildCorridor(m) {
     const rotY = side === 'left' ? 0 : Math.PI;
     for (let x = 0.6; x < x1 - 0.6; x += 0.55 + rand() * 0.5) {
       if (gaps.some((gp) => x > gp.x0 - 0.45 && x < gp.x1 + 0.45)) continue;
-      const b = blob(MURAL_COLORS[Math.floor(rand() * MURAL_COLORS.length)], 0.5 + rand() * 0.9, 0.5 + rand() * 1.1);
+      const b = blob(MURAL_COLORS[Math.floor(rand() * MURAL_COLORS.length)], 0.35 + rand() * 0.6, 0.4 + rand() * 0.8);
       b.position.set(x, 0.5 + rand() * 1.7, face);
       b.rotation.y = rotY;
       g.add(b);
