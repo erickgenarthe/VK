@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { OUTDOOR, BUILDING_FLOOR_Y, PALETTE } from '../data/plan.js';
 import { makeMaterials, slab, box, blob, textPlane, rng } from './materials.js';
+import { logoTexture, deskFrontTexture } from './paint.js';
 
 const metal = new THREE.MeshLambertMaterial({ color: '#b9bcc0' });
 const black = new THREE.MeshLambertMaterial({ color: '#1b1b1d' });
@@ -31,6 +32,8 @@ function tent(m) {
   g.add(slab(t.x0, t.x1, 2.75, 2.85, t.z0 - 0.05, t.z1 + 0.05, m.solid('#8f9aa3')));
   // banner "Videira Kids" ao fundo (lado -x... fica atrás do balcão, no lado de z negativo)
   const banner = textPlane('VIDEIRA\nkids', 5, 2.2, { bg: '#ffffff', fg: '#2f5fd0', font: 'bold 120px sans-serif' });
+  const bannerTex = logoTexture(1024, 460, '#ffffff');
+  if (bannerTex) banner.material = new THREE.MeshBasicMaterial({ map: bannerTex });
   banner.position.set(cx, 1.5, t.z0 + 0.1);
   g.add(banner);
   const r = rng(5);
@@ -48,6 +51,12 @@ function desk(m) {
   const { x, z } = OUTDOOR.desk;
   g.add(box(2, 1.0, 0.7, m.solid('#ffffff'), x, 0.5, z));
   g.add(box(2.05, 0.06, 0.75, m.solid('#d63a2f'), x, 1.03, z));
+  const front = deskFrontTexture();
+  if (front) {
+    const fp = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.95), new THREE.MeshBasicMaterial({ map: front }));
+    fp.position.set(x, 0.5, z + 0.36);
+    g.add(fp);
+  }
   g.add(box(0.5, 0.35, 0.05, black, x - 0.4, 1.25, z - 0.1)); // monitor
   g.add(box(0.4, 0.02, 0.28, black, x + 0.3, 1.07, z)); // notebook
   for (const dx of [-1.6, 1.6]) {
@@ -94,59 +103,73 @@ function tree() {
 
 function ramp(m) {
   const R = OUTDOOR.ramp, L = OUTDOOR.landing;
+  const H = BUILDING_FLOOR_Y;
   const g = new THREE.Group();
   g.name = 'rampa';
-  const len = R.x1 - R.x0, w = R.z1 - R.z0;
-  const shape = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(len, 0), new THREE.Vector2(len, BUILDING_FLOOR_Y)]);
+  const len = R.z1 - R.z0, w = R.x1 - R.x0;
+  // cunha: comprimento ao longo de +z, largura em x (de x1 para x0), subindo até H no topo
+  const shape = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(len, 0), new THREE.Vector2(len, H)]);
   const geo = new THREE.ExtrudeGeometry(shape, { depth: w, bevelEnabled: false });
+  geo.rotateY(-Math.PI / 2);
   const piso = new THREE.Mesh(geo, m.solid('#6c6f73'));
-  piso.position.set(R.x0, 0, R.z0);
+  piso.position.set(R.x1, 0, R.z0);
   piso.name = 'rampa-piso';
   g.add(piso);
-  const land = slab(L.x0, L.x1, 0, BUILDING_FLOOR_Y, L.z0, L.z1, m.solid('#6c6f73'));
+  const land = slab(L.x0, L.x1, 0, H, L.z0, L.z1, m.solid('#6c6f73'));
   land.name = 'patamar';
   g.add(land);
-  // corrimões pretos nos dois lados
-  const ang = Math.atan2(BUILDING_FLOOR_Y, len);
-  for (const z of [R.z0 - 0.1, R.z1 + 0.1]) {
-    const rail = box(Math.hypot(len, BUILDING_FLOOR_Y), 0.05, 0.05, black, (R.x0 + R.x1) / 2, BUILDING_FLOOR_Y / 2 + 0.9, z);
-    rail.rotation.z = ang;
+
+  // UM só corrimão, do lado aberto (a outra lateral é a parede da fachada)
+  const rx = R.x0 - 0.05;
+  const ang = Math.atan2(H, len);
+  const slope = Math.hypot(len, H);
+  const zc = (R.z0 + R.z1) / 2;
+  for (const [dy, th] of [[0.9, 0.05], [0.45, 0.04]]) {
+    const rail = box(th, th, slope, black, rx, H / 2 + dy, zc);
+    rail.rotation.x = -ang;
     g.add(rail);
-    const mid = box(Math.hypot(len, BUILDING_FLOOR_Y), 0.04, 0.04, black, (R.x0 + R.x1) / 2, BUILDING_FLOOR_Y / 2 + 0.45, z);
-    mid.rotation.z = ang;
-    g.add(mid);
-    for (let x = R.x0; x <= R.x1; x += 1.5) {
-      const h = 0.9;
-      g.add(box(0.05, h, 0.05, black, x, ((x - R.x0) / len) * BUILDING_FLOOR_Y + h / 2, z));
-    }
-    g.add(box(1.5, 0.05, 0.05, black, (L.x0 + L.x1) / 2, BUILDING_FLOOR_Y + 0.9, z));
   }
+  for (let z = R.z0; z <= R.z1 + 1e-6; z += 1.5) {
+    const y = ((z - R.z0) / len) * H;
+    g.add(box(0.05, 0.9, 0.05, black, rx, y + 0.45, z));
+  }
+  // continua plano ao longo do patamar
+  const lz = (L.z0 + L.z1) / 2, ll = L.z1 - L.z0;
+  g.add(box(0.05, 0.05, ll, black, rx, H + 0.9, lz));
+  g.add(box(0.04, 0.04, ll, black, rx, H + 0.45, lz));
+  for (let z = L.z0 + 0.5; z <= L.z1; z += 1.5) g.add(box(0.05, 0.9, 0.05, black, rx, H + 0.45, z));
   return g;
 }
 
 function gate(m) {
   const g = new THREE.Group();
   g.name = 'portao';
-  // portão de grade branco recolhido ao lado da porta, e vasos de planta
   const y0 = BUILDING_FLOOR_Y;
-  const gx = -0.15;
-  for (let z = -1.3; z <= -0.85; z += 0.1) g.add(box(0.03, 2.1, 0.03, m.solid('#e5e7ea'), gx, y0 + 1.05, z));
-  g.add(box(0.04, 0.04, 0.5, m.solid('#e5e7ea'), gx, y0 + 2.1, -1.07));
-  for (const z of [1.1, -1.1]) {
+  const L = OUTDOOR.landing;
+  const white = m.solid('#f5f5f2');
+  // fachada branca rente à rampa (x -0.2..0), com a abertura da porta de vidro (z -0.8..0.8)
+  g.add(slab(-0.2, 0, 0, 4.2, -14, -0.8, white));
+  g.add(slab(-0.2, 0, 0, 4.2, 0.8, 14, white));
+  g.add(slab(-0.2, 0, y0 + 2.2, 4.2, -0.8, 0.8, white));
+  // parede do fim do patamar
+  g.add(slab(L.x0 - 0.1, 0, 0, 4.2, L.z1, L.z1 + 0.2, white));
+  // marquise sobre o patamar
+  g.add(slab(L.x0 - 0.1, 0, y0 + 3.0, y0 + 3.2, L.z0 - 0.4, L.z1 + 0.2, m.solid('#c9cacc')));
+  // porta de vidro e capacho
+  g.add(box(0.02, 2.2, 1.6, new THREE.MeshBasicMaterial({ color: '#a8d8e8', transparent: true, opacity: 0.18 }), -0.1, y0 + 1.1, 0));
+  g.add(slab(-1.0, -0.2, y0, y0 + 0.02, -0.7, 0.7, m.solid('#2a2a2c')));
+  // portão de grade branco, aberto junto à parede, à esquerda de quem chega
+  for (let z = -1.7; z <= -1.2; z += 0.1) g.add(box(0.03, 2.1, 0.03, m.solid('#e5e7ea'), -0.15, y0 + 1.05, z));
+  g.add(box(0.04, 0.04, 0.55, m.solid('#e5e7ea'), -0.15, y0 + 2.1, -1.45));
+  // vasos de planta junto à parede, no patamar
+  for (const [x, z] of [[-0.55, 1.5], [-0.55, -1.0], [-1.5, 1.7]]) {
     const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.4, 10), m.solid('#8a8f94'));
-    pot.position.set(-0.6, y0 + 0.2, z);
+    pot.position.set(x, y0 + 0.2, z);
     g.add(pot);
-    const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.7, 6), m.solid('#2e7d3a'));
-    leaf.position.set(-0.6, y0 + 0.75, z);
+    const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.75, 6), m.solid('#2e7d3a'));
+    leaf.position.set(x, y0 + 0.78, z);
     g.add(leaf);
   }
-  // fachada branca com a porta de vidro
-  const mat = m.solid('#f5f5f2');
-  g.add(slab(-0.2, 0, y0 + 0, y0 + 3, -OUTDOOR.landing.z1 - 4, -0.8, mat));
-  g.add(slab(-0.2, 0, y0 + 0, y0 + 3, 0.8, OUTDOOR.landing.z1 + 4, mat));
-  g.add(slab(-0.2, 0, y0 + 2.2, y0 + 3, -0.8, 0.8, mat));
-  const glass = box(0.02, 2.2, 1.6, new THREE.MeshBasicMaterial({ color: '#a8d8e8', transparent: true, opacity: 0.18 }), -0.1, y0 + 1.1, 0);
-  g.add(glass);
   return g;
 }
 

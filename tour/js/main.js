@@ -48,8 +48,8 @@ function start() {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#0b1020');
-  scene.add(new THREE.HemisphereLight('#ffffff', '#b8b8c8', 2.4));
-  scene.add(new THREE.AmbientLight('#ffffff', 1.3));
+  scene.add(new THREE.HemisphereLight('#ffffff', '#b8b8c8', 1.9));
+  scene.add(new THREE.AmbientLight('#ffffff', 0.9));
   const sun = new THREE.DirectionalLight('#fff6e0', 0.7);
   sun.position.set(-6, 12, 8);
   scene.add(sun);

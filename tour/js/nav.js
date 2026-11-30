@@ -27,12 +27,12 @@ const WALKABLE = [
   OUTDOOR.landing,
 ];
 
-// Obstáculos: corrimões da rampa, balcão de check-in e cama elástica.
-const RAIL_X0 = OUTDOOR.ramp.x0;
-const RAIL_X1 = -0.3;
+// Obstáculos: corrimão da rampa (um só, do lado aberto), parede do fim do patamar,
+// balcão de check-in e cama elástica.
+const RAIL_X = OUTDOOR.ramp.x0;
 const BLOCK_RECTS = [
-  { x0: RAIL_X0, x1: RAIL_X1, z0: OUTDOOR.ramp.z0 - 0.2, z1: OUTDOOR.ramp.z0 },
-  { x0: RAIL_X0, x1: RAIL_X1, z0: OUTDOOR.ramp.z1, z1: OUTDOOR.ramp.z1 + 0.2 },
+  { x0: RAIL_X - 0.2, x1: RAIL_X, z0: OUTDOOR.ramp.z0, z1: OUTDOOR.landing.z1 },
+  { x0: RAIL_X - 0.2, x1: -0.1, z0: OUTDOOR.landing.z1, z1: OUTDOOR.landing.z1 + 0.2 },
   { x0: OUTDOOR.desk.x - 1, x1: OUTDOOR.desk.x + 1, z0: OUTDOOR.desk.z - 0.6, z1: OUTDOOR.desk.z + 0.6 },
 ];
 const T = OUTDOOR.trampoline;
@@ -73,10 +73,11 @@ export function moveWithCollision(from, delta) {
 
 export function groundHeight(p) {
   const { ramp, landing } = OUTDOOR;
-  const inBand = Math.abs(p.z) <= ramp.z1 + EPS;
   if (p.x >= 0) return BUILDING_FLOOR_Y;
-  if (inBand && p.x >= ramp.x0 && p.x <= ramp.x1) return ((p.x - ramp.x0) / (ramp.x1 - ramp.x0)) * BUILDING_FLOOR_Y;
-  if (inBand && p.x >= landing.x0 && p.x <= landing.x1) return BUILDING_FLOOR_Y;
+  if (p.x >= ramp.x0 - EPS && p.x <= ramp.x1 + EPS && p.z >= ramp.z0 - EPS && p.z <= ramp.z1 + EPS) {
+    return ((p.z - ramp.z0) / (ramp.z1 - ramp.z0)) * BUILDING_FLOOR_Y;
+  }
+  if (p.x >= landing.x0 - EPS && p.x <= landing.x1 + EPS && p.z >= landing.z0 - EPS && p.z <= landing.z1 + EPS) return BUILDING_FLOOR_Y;
   return 0;
 }
 

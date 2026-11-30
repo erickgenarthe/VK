@@ -14,7 +14,7 @@ test('topo da rampa bate com groundHeight', () => {
   const e = buildExterior();
   e.updateMatrixWorld(true);
   const bb = new THREE.Box3().setFromObject(e.getObjectByName('rampa').getObjectByName('rampa-piso'));
-  assert.ok(Math.abs(bb.max.y - groundHeight({ x: OUTDOOR.ramp.x1, z: 0 })) < 0.02);
+  assert.ok(Math.abs(bb.max.y - groundHeight({ x: -1, z: OUTDOOR.ramp.z1 })) < 0.02);
   assert.ok(Math.abs(bb.max.y - BUILDING_FLOOR_Y) < 0.02);
 });
 test('menos de 150 meshes', () => {

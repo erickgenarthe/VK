@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { ROOMS, PALETTE, WALL_HEIGHT as H } from '../data/plan.js';
 import { makeMaterials, slab, box, blob, textPlane, rng } from './materials.js';
+import { oficinaMural, ninhoMural, arcaMural } from './paint.js';
 
 const m = makeMaterials();
 const S = (c) => m.solid(c);
@@ -28,6 +29,15 @@ const tv = (g, x, y, z, rot) => {
 const cubby = (g, x, y, z, w, h, d, color = '#f6f6f4') => {
   g.add(box(w, h, d, S(color), x, y, z));
   for (let i = 1; i < 3; i++) g.add(box(w + 0.01, 0.015, d + 0.01, S('#d4d4d0'), x, y - h / 2 + (h * i) / 3, z));
+};
+// Mural pintado na parede do fundo; devolve false quando não há canvas (Node).
+const mural = (g, tex, w, h, x, y, z, rot) => {
+  if (!tex) return false;
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: tex }));
+  p.position.set(x, y, z);
+  p.rotation.y = rot;
+  g.add(p);
+  return true;
 };
 const label = (g, text, w, h, x, y, z, rot, opts) => {
   const p = textPlane(text, w, h, opts);
@@ -62,9 +72,11 @@ const decorators = {
     const { B, dir, back } = f;
     label(g, 'Antes mesmo de formá-lo no ventre,\neu o escolhi. Jeremias 1:5', 2.6, 0.7, B.x0 + 1.9, 1.7, -4.86, 0, { fg: '#4a3a2c', font: 'bold 40px sans-serif' });
     const r = rng(11);
-    [[PALETTE.verde, 0.6], ['#e9c07a', 1.0], ['#f4a58a', 0.8]].forEach(([c, s], i) => {
-      const b = blob(c, 0.9 * s + 0.3, 0.7 * s + 0.2); b.position.set(B.x0 + 0.9 + i * 1.6, 0.8 + r() * 0.3, -4.86); g.add(b);
-    });
+    if (!mural(g, ninhoMural(5.4, 2.6), 5.4, 2.6, f.cx, 1.4, -4.865, 0)) {
+      [[PALETTE.verde, 0.6], ['#e9c07a', 1.0], ['#f4a58a', 0.8]].forEach(([c, s], i) => {
+        const b = blob(c, 0.9 * s + 0.3, 0.7 * s + 0.2); b.position.set(B.x0 + 0.9 + i * 1.6, 0.8 + r() * 0.3, -4.86); g.add(b);
+      });
+    }
     for (const x of [B.x0 + 0.9, B.x0 + 2.4]) g.add(box(0.7, 0.9, 1.3, white, x, 0.45, -4.1)); // berços
     g.add(box(0.7, 0.7, 0.7, S('#2a56c6'), B.x0 + 3.3, 0.35, -4.4)); // poltrona azul
     // cercadinho colorido
@@ -87,7 +99,9 @@ const decorators = {
     const { B } = f;
     label(g, 'toda criança é um artista', 2.2, 0.4, B.x0 + 2.8, 1.9, 4.86, Math.PI, { fg: '#4a4a4a', font: '40px sans-serif' });
     const mc = [PALETTE.verde, PALETTE.azul, PALETTE.rosa, PALETTE.laranja];
-    mc.forEach((c, i) => { const b = blob(c, 0.9, 0.35); b.position.set(B.x0 + 0.8 + i * 1.3, 1.1 + (i % 2) * 0.5, 4.86); b.rotation.y = Math.PI; g.add(b); });
+    if (!mural(g, oficinaMural(5.4, 2.4), 5.4, 2.4, f.cx, 1.4, 4.865, Math.PI)) {
+      mc.forEach((c, i) => { const b = blob(c, 0.9, 0.35); b.position.set(B.x0 + 0.8 + i * 1.3, 1.1 + (i % 2) * 0.5, 4.86); b.rotation.y = Math.PI; g.add(b); });
+    }
     table(g, B.x0 + 1.5, 3.2, 1.8, 0.7);
     table(g, B.x0 + 1.5, 2.1, 1.8, 0.7);
     const cc = ['#d63a2f', '#9acd32', '#17a2b8'];
@@ -110,8 +124,10 @@ const decorators = {
       if ((i + j) % 2 === 0) continue;
       g.add(slab(B.x0 + 0.1 + i * 0.6, B.x0 + 0.7 + i * 0.6, 0.03, 0.035, B.z0 + 0.1 + j * 0.6, B.z0 + 0.7 + j * 0.6, S('#f08fb8')));
     }
-    const w = blob(PALETTE.azul, 0.9, 0.35); w.position.set(B.x0 + 1.1, 1.5, 4.86); w.rotation.y = Math.PI; g.add(w);
-    label(g, 'arca', 1.0, 0.5, B.x0 + 1.1, 1.4, 4.85, Math.PI, { fg: '#1f8fd0', font: 'bold 80px sans-serif' });
+    if (!mural(g, arcaMural(2.4, 1.4), 2.4, 1.4, B.x0 + 1.5, 1.5, 4.865, Math.PI)) {
+      const w = blob(PALETTE.azul, 0.9, 0.35); w.position.set(B.x0 + 1.1, 1.5, 4.86); w.rotation.y = Math.PI; g.add(w);
+      label(g, 'arca', 1.0, 0.5, B.x0 + 1.1, 1.4, 4.85, Math.PI, { fg: '#1f8fd0', font: 'bold 80px sans-serif' });
+    }
     table(g, B.x0 + 4.6, 1.8, 1.6, 0.7);
     table(g, B.x0 + 4.6, 3.0, 1.6, 0.7);
     for (let i = 0; i < 6; i++) chair(g, B.x0 + 4.1 + (i % 3) * 0.5, i < 3 ? 2.35 : 3.65, ['#7fa7d8', '#9a63c4', '#e68fb0'][i % 3]);

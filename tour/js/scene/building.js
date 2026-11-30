@@ -2,8 +2,22 @@
 import * as THREE from 'three';
 import { CORRIDOR, ROOMS, PALETTE, WALL_HEIGHT as H } from '../data/plan.js';
 import { makeMaterials, slab, box, blob, textPlane, rng } from './materials.js';
+import { corridorWallTexture, floorTexture, logoTexture } from './paint.js';
 
 const T = 0.2; // espessura das paredes
+
+/** Material de piso com placas de porcelanato (navegador) ou cor lisa (Node). */
+function floorMaterial(m, lengthM, widthM) {
+  const tex = floorTexture(lengthM, widthM);
+  return tex ? new THREE.MeshLambertMaterial({ map: tex }) : m.floor;
+}
+/** Plano com textura pintada, sobre a face de uma parede. */
+function overlay(tex, w, h, x, y, z, rotY) {
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: tex, transparent: true }));
+  p.position.set(x, y, z);
+  p.rotation.y = rotY;
+  return p;
+}
 const DOOR_H = 2.1;
 const MURAL_COLORS = [PALETTE.azul, PALETTE.verde, PALETTE.roxo, PALETTE.laranja, PALETTE.amarelo, PALETTE.rosa];
 
@@ -29,7 +43,7 @@ function buildCorridor(m) {
   const g = new THREE.Group();
   g.name = 'corredor';
   const { x0, x1, z0, z1 } = CORRIDOR;
-  g.add(slab(x0, x1, -0.05, 0, z0, z1, m.floor));
+  g.add(slab(x0, x1, -0.05, 0, z0, z1, floorMaterial(m, x1 - x0, z1 - z0)));
   g.add(slab(x0, x1, H, H + 0.05, z0, z1, m.ceiling));
   lightPanels(g, x0, x1, z0, z1, m.light, 2.5);
 
@@ -44,17 +58,24 @@ function buildCorridor(m) {
       g.add(slab(gp.x0 - 0.06, gp.x0, 0, DOOR_H, zc - T / 2 - 0.01, zc + T / 2 + 0.01, m.door));
       g.add(slab(gp.x1, gp.x1 + 0.06, 0, DOOR_H, zc - T / 2 - 0.01, zc + T / 2 + 0.01, m.door));
     }
-    // murais coloridos (formas orgânicas) entre as portas
-    const rand = rng(side === 'left' ? 7 : 31);
+    // murais coloridos: trechos de parede entre as portas, pintados à mão (canvas)
     const face = side === 'left' ? zc + T / 2 + 0.005 : zc - T / 2 - 0.005;
     const rotY = side === 'left' ? 0 : Math.PI;
-    for (let x = 0.6; x < x1 - 0.6; x += 0.55 + rand() * 0.5) {
-      if (gaps.some((gp) => x > gp.x0 - 0.45 && x < gp.x1 + 0.45)) continue;
-      const b = blob(MURAL_COLORS[Math.floor(rand() * MURAL_COLORS.length)], 0.35 + rand() * 0.6, 0.4 + rand() * 0.8);
-      b.position.set(x, 0.5 + rand() * 1.7, face);
-      b.rotation.y = rotY;
-      g.add(b);
-    }
+    const segs = [];
+    let cur = x0;
+    for (const gp of gaps) { if (gp.x0 - cur > 0.3) segs.push([cur, gp.x0]); cur = gp.x1; }
+    if (x1 - cur > 0.3) segs.push([cur, x1]);
+    segs.forEach(([sx0, sx1], i) => {
+      const tex = corridorWallTexture(sx1 - sx0, H, (side === 'left' ? 7 : 31) + i * 13);
+      if (tex) { g.add(overlay(tex, sx1 - sx0, H, (sx0 + sx1) / 2, H / 2, face, rotY)); return; }
+      const rand = rng((side === 'left' ? 7 : 31) + i * 13); // sem canvas (Node): manchas simples
+      for (let x = sx0 + 0.3; x < sx1 - 0.3; x += 0.55 + rand() * 0.5) {
+        const bl = blob(MURAL_COLORS[Math.floor(rand() * MURAL_COLORS.length)], 0.35 + rand() * 0.6, 0.4 + rand() * 0.8);
+        bl.position.set(x, 0.5 + rand() * 1.7, face);
+        bl.rotation.y = rotY;
+        g.add(bl);
+      }
+    });
   }
   // parede do fundo e entrada (abertura de 1,6 m com verga)
   g.add(slab(x1, x1 + T, 0, H, z0 - T / 2, z1 + T / 2, m.wall));
@@ -69,7 +90,7 @@ function buildRoom(r, m) {
   const g = new THREE.Group();
   g.name = r.id;
   const { x0, x1, z0, z1 } = r.bounds;
-  g.add(slab(x0, x1, -0.05, 0, z0, z1, m.floor));
+  g.add(slab(x0, x1, -0.05, 0, z0, z1, floorMaterial(m, x1 - x0, z1 - z0)));
   g.add(slab(x0, x1, H, H + 0.05, z0, z1, m.ceiling));
   lightPanels(g, x0, x1, z0, z1, m.light, Math.max(2.8, x1 - x0));
   const outer = r.side === 'left' ? z0 : z1;
@@ -94,9 +115,15 @@ export function buildBuilding() {
   root.add(buildCorridor(m));
   for (const r of ROOMS) root.add(buildRoom(r, m));
   // frase do mural (só no navegador)
-  const frase = textPlane('viver, amar, servir\nE SE DIVERTIR', 2.4, 0.8, { fg: '#2b2118', font: 'bold 64px sans-serif' });
-  frase.position.set(2.2, 1.7, CORRIDOR.z0 + T / 2 + 0.01);
+  const frase = textPlane('viver, amar, servir\nE SE DIVERTIR', 2.0, 0.7, { fg: '#2b2118', font: 'bold 64px sans-serif' });
+  frase.position.set(2.5, 1.7, CORRIDOR.z0 + T / 2 + 0.01);
   frase.name = 'frase';
   root.add(frase);
+  const logoTex = logoTexture(512, 256);
+  if (logoTex) {
+    const logo = overlay(logoTex, 1.0, 0.5, 0.95, 1.7, CORRIDOR.z0 + T / 2 + 0.012, 0);
+    logo.name = 'logo';
+    root.add(logo);
+  }
   return root;
 }

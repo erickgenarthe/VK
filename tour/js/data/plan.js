@@ -58,8 +58,10 @@ export const ROOMS = [
 
 export const OUTDOOR = {
   ground: { x0: -34, x1: -0.3, z0: -14, z1: 14 },
-  ramp: { x0: -9, x1: -1.5, z0: -1.2, z1: 1.2 },
-  landing: { x0: -1.5, x1: 0, z0: -1.2, z1: 1.2 },
+  // A rampa corre rente à fachada (parede em x=0, à direita de quem sobe) e sobe em direção a +z,
+  // até o patamar diante da porta de entrada. Só tem corrimão do lado aberto (x = ramp.x0).
+  ramp: { x0: -2.0, x1: -0.1, z0: -9, z1: -1.2 },
+  landing: { x0: -2.0, x1: 0, z0: -1.2, z1: 2.0 },
   tent: { x0: -23, x1: -12, z0: -4.5, z1: 4.5 },
   desk: { x: -21.5, z: -3.2 },
   trampoline: { x: -14.5, z: 2, r: 1.6 },
@@ -71,14 +73,15 @@ const wp = (id, x, z, kind, roomId = null, neighbors = [], pano = null) =>
 // Pontos de parada em frente a cada porta, em ordem de x.
 const doorStops = ROOMS.map((r) => ({ r, x: r.door.x })).sort((a, b) => a.x - b.x || a.r.id.localeCompare(b.r.id));
 
-const chainIds = ['tenda', 'cama-elastica', 'rampa-base', 'rampa-topo', 'entrada',
+const chainIds = ['tenda', 'cama-elastica', 'rampa-base', 'rampa-topo', 'patamar', 'entrada',
   ...doorStops.map((d) => 'c-' + d.r.id)];
 
 const points = [
   wp('tenda', -24.5, 3, 'outdoor'),
   wp('cama-elastica', -17.5, 1.5, 'outdoor'),
-  wp('rampa-base', -9.5, 0, 'ramp'),
-  wp('rampa-topo', -1.5, 0, 'ramp'),
+  wp('rampa-base', -1.1, -9.6, 'ramp'),
+  wp('rampa-topo', -1.1, -1.6, 'ramp'),
+  wp('patamar', -1.1, 0, 'ramp'),
   wp('entrada', 1, 0, 'corridor'),
   ...doorStops.map((d) => wp('c-' + d.r.id, d.x, 0, 'corridor')),
 ];

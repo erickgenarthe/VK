@@ -32,14 +32,15 @@ test('canto não prende', () => {
 });
 test('groundHeight: 0 fora da rampa e sobe de rampa-base a rampa-topo', () => {
   assert.equal(groundHeight({ x: -20, z: 8 }), 0);
-  const hs = [-9, -7, -5, -3, -1.5].map((x) => groundHeight({ x, z: 0 }));
+  const hs = [-9, -7, -5, -3, -1.2].map((z) => groundHeight({ x: -1, z }));
   for (let i = 1; i < hs.length; i++) assert.ok(hs[i] > hs[i - 1]);
   assert.ok(Math.abs(hs.at(-1) - BUILDING_FLOOR_Y) < 1e-9);
   assert.equal(groundHeight({ x: 5, z: 0 }), BUILDING_FLOOR_Y);
+  assert.equal(groundHeight({ x: -1, z: 0 }), BUILDING_FLOOR_Y); // patamar
 });
 test('findPath tenda→arca', () => {
   const p = findPath('tenda', 'arca');
-  for (const id of ['rampa-base', 'rampa-topo', 'entrada']) assert.ok(p.includes(id), id);
+  for (const id of ['rampa-base', 'rampa-topo', 'patamar', 'entrada']) assert.ok(p.includes(id), id);
   assert.equal(p[0], 'tenda');
   assert.equal(p.at(-1), 'arca');
   assert.deepEqual(findPath('x-nao-existe', 'arca'), []);
@@ -53,4 +54,13 @@ test('todos os waypoints são caminháveis e alcançáveis desde a tenda', () =>
     assert.ok(isWalkable({ x: w.x, z: w.z }), w.id);
     assert.ok(findPath('tenda', w.id).length > 0, w.id);
   }
+});
+
+test('rampa tem corrimão só do lado aberto: o lado da parede não bloqueia e o aberto sim', () => {
+  assert.ok(isWalkable({ x: -0.5, z: -5 }));            // perto da parede, sobre a rampa
+  assert.ok(!isWalkable({ x: -2.1, z: -5 }));           // corrimão do lado aberto
+});
+test('não dá para sair da rampa pelo lado aberto', () => {
+  const p = moveWithCollision({ x: -1.1, z: -5 }, { x: -3, z: 0 });
+  assert.ok(p.x >= -1.75 - 1e-9, String(p.x));
 });
