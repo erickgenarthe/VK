@@ -77,6 +77,20 @@ function buildCorridor(m) {
       }
     });
   }
+  // extintor em nicho vermelho, lixeiras azuis, pilar cinza-escuro e janela com grade ao fundo
+  const red = new THREE.MeshLambertMaterial({ color: '#c8281e' });
+  const bin = new THREE.MeshLambertMaterial({ color: '#1f6fd0' });
+  g.add(box(0.3, 0.55, 0.12, red, 6.3, 1.1, z1 - T / 2 - 0.06));
+  g.add(box(0.5, 0.25, 0.05, m.solid('#e9e9e5'), 6.3, 1.65, z1 - T / 2 - 0.03));
+  for (const [x, z] of [[1.6, z1 - T / 2 - 0.22], [16.5, z0 + T / 2 + 0.22]]) {
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.6, 12), bin);
+    c.position.set(x, 0.3, z);
+    g.add(c);
+  }
+  g.add(slab(0.2, 0.75, 0, H, z0 + T / 2, z0 + T / 2 + 0.12, m.solid('#555b63')));
+  g.add(slab(0.2, 0.75, 0, H, z1 - T / 2 - 0.12, z1 - T / 2, m.solid('#555b63')));
+  g.add(slab(x1 - 0.02, x1, 0.9, 2.3, -0.7, 0.7, new THREE.MeshBasicMaterial({ color: '#6fbf7a' })));
+  for (let z = -0.6; z <= 0.61; z += 0.2) g.add(box(0.03, 1.4, 0.03, m.solid('#4a4f55'), x1 - 0.04, 1.6, z));
   // parede do fundo e entrada (abertura de 1,6 m com verga)
   g.add(slab(x1, x1 + T, 0, H, z0 - T / 2, z1 + T / 2, m.wall));
   const open = 0.8;
@@ -97,14 +111,20 @@ function buildRoom(r, m) {
   g.add(slab(x0, x1, 0, H, outer - T / 2, outer + T / 2, m.wall));
   g.add(slab(x1 - T / 2, x1 + T / 2, 0, H, z0, z1, m.wall));
   if (x0 === 0) g.add(slab(x0 - T / 2, x0 + T / 2, 0, H, z0, z1, m.wall));
-  // placa da sala sobre a porta, voltada para o corredor
+  // placa pequena na parede, ao lado da porta (como no vídeo), e a folha da porta aberta para dentro da sala
   const zc = r.side === 'left' ? CORRIDOR.z0 : CORRIDOR.z1;
-  const face = r.side === 'left' ? zc + T / 2 + 0.02 : zc - T / 2 - 0.02;
-  const sign = textPlane(r.name, 1.0, 0.3, { bg: r.color, fg: '#ffffff', font: 'bold 54px sans-serif' });
-  sign.position.set(r.door.x, DOOR_H + 0.35, face);
+  const dir = r.side === 'left' ? -1 : 1;
+  const face = zc - dir * (T / 2 + 0.02);
+  const sign = textPlane(r.name.replace('Estação ', ''), 0.34, 0.24, { bg: r.color, fg: '#ffffff', font: 'bold 70px sans-serif' });
+  sign.position.set(r.door.x + r.door.width / 2 + 0.3, 1.5, face);
   sign.rotation.y = r.side === 'left' ? 0 : Math.PI;
   sign.name = 'placa';
   g.add(sign);
+  const leaf = box(0.04, DOOR_H, 0.9, m.door, r.door.x - r.door.width / 2 + 0.03, DOOR_H / 2, zc + dir * 0.6);
+  leaf.name = 'porta';
+  g.add(leaf);
+  const win = box(0.045, 0.35, 0.3, new THREE.MeshBasicMaterial({ color: '#cfe8f2' }), r.door.x - r.door.width / 2 + 0.03, 1.55, zc + dir * 0.6);
+  g.add(win);
   return g;
 }
 

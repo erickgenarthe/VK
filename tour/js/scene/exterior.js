@@ -173,10 +173,42 @@ function gate(m) {
   return g;
 }
 
+function car(x, z, rot, color) {
+  const g = new THREE.Group();
+  const body = new THREE.MeshLambertMaterial({ color });
+  g.add(box(4.1, 0.8, 1.75, body, 0, 0.7, 0));
+  g.add(box(2.2, 0.65, 1.6, new THREE.MeshLambertMaterial({ color: '#2b3038' }), -0.2, 1.4, 0));
+  for (const dx of [-1.3, 1.3]) for (const dz of [-0.85, 0.85]) {
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.22, 10), new THREE.MeshLambertMaterial({ color: '#111' }));
+    w.rotation.x = Math.PI / 2; w.position.set(dx, 0.32, dz); g.add(w);
+  }
+  g.position.set(x, 0, z); g.rotation.y = rot;
+  return g;
+}
+
+function lamp(x, z) {
+  const g = new THREE.Group();
+  g.add(box(0.14, 5, 0.14, metal, x, 2.5, z));
+  g.add(box(0.15, 0.6, 0.15, yellow, x, 0.9, z));
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), new THREE.MeshBasicMaterial({ color: '#fff3c4' }));
+  bulb.position.set(x, 5.1, z); g.add(bulb);
+  return g;
+}
+
+function surroundings(m) {
+  const g = new THREE.Group();
+  g.name = 'entorno';
+  const cols = ['#6b6e72', '#9aa0a6', '#8c2f2f', '#d8d8d8', '#2e3a4a', '#6b6e72'];
+  [[-29, -10, 0.2], [-29, -6.5, -0.1], [-29, 8, 0.1], [-29, 11.5, 0], [-8, -12, Math.PI / 2], [-5, 10, Math.PI / 2], [-20, 11, 0]].forEach(([x, z, r], i) => g.add(car(x, z, r, cols[i % cols.length])));
+  g.add(lamp(-10, -6)); g.add(lamp(-27, 4)); g.add(lamp(-6, 9));
+  g.add(slab(-34, -0.2, 0, 3.2, -14.4, -14.2, m.solid('#8a8d90'))); // muro ao fundo
+  return g;
+}
+
 export function buildExterior() {
   const m = makeMaterials();
   const root = new THREE.Group();
   root.name = 'externo';
-  root.add(ground(m), tent(m), desk(m), trampoline(), tree(), ramp(m), gate(m));
+  root.add(ground(m), tent(m), desk(m), trampoline(), tree(), ramp(m), gate(m), surroundings(m));
   return root;
 }

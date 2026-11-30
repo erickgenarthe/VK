@@ -55,6 +55,17 @@ function frame(r) {
   return { B, dir, back, front, rot, cx: (B.x0 + B.x1) / 2 };
 }
 
+// guirlanda de papel colorido atravessando o teto
+const garland = (g, x0, x1, z, y = 2.55) => {
+  const cols = [PALETTE.rosa, PALETTE.amarelo, PALETTE.azul, PALETTE.verde, PALETTE.laranja];
+  for (let x = x0, i = 0; x < x1; x += 0.18, i++) g.add(box(0.12, 0.1, 0.03, new THREE.MeshBasicMaterial({ color: cols[i % cols.length] }), x, y - Math.sin(((x - x0) / (x1 - x0)) * Math.PI) * 0.15, z));
+};
+// cartaz colorido na parede
+const poster = (g, color, x, y, z, w, h, rot) => {
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color }));
+  p.position.set(x, y, z); p.rotation.y = rot; g.add(p);
+};
+
 const decorators = {
   culto(g, f) {
     const { B, dir, back } = f;
@@ -67,6 +78,8 @@ const decorators = {
     g.add(box(0.4, 0.05, 0.4, S('#c7ccd1'), B.x1 - 0.5, 0.92, -2.6));
     for (let i = 0; i < 5; i++) g.add(box(0.32, 0.04, 0.32, S('#9fb0a8'), B.x0 + 0.4, 0.1 + i * 0.1, -1.6));
     cubby(g, B.x0 + 0.3, 1.3, -3.2, 0.4, 1.4, 1.2);
+    for (let i = 0; i < 5; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), glowBlue); l.position.set(B.x0 + 1.4 + i * 1.4, 2.6, -4.4); g.add(l); }
+    for (const dz of [-1.95, -1.55]) chair(g, B.x1 - 0.55, dz - 0.0, '#f2c82e');
   },
   ninho(g, f) {
     const { B, dir, back } = f;
@@ -93,6 +106,8 @@ const decorators = {
       g.add(s);
     }
     cubby(g, B.x1 - 0.5, 0.7, -4.5, 0.8, 1.2, 0.6); // casinha-estante
+    label(g, 'ninho', 0.9, 0.35, B.x1 - 0.14, 1.9, -2.6, Math.PI / 2, { fg: '#e46f86', font: 'bold 80px sans-serif' });
+    const rosa = blob('#f08aa0', 0.5, 0.5); rosa.position.set(B.x1 - 0.14, 2.35, -2.6); rosa.rotation.y = Math.PI / 2; g.add(rosa);
     tv(g, B.x1 - 1.6, 1.6, -4.84, 0);
   },
   oficina(g, f) {
@@ -108,7 +123,12 @@ const decorators = {
     for (let i = 0; i < 6; i++) chair(g, B.x0 + 0.8 + (i % 3) * 0.7, i < 3 ? 3.7 : 1.6, cc[i % 3]);
     cubby(g, B.x1 - 0.4, 1.5, 3.2, 0.4, 1.3, 1.6);
     tv(g, B.x0 + 4.3, 1.7, 4.84, 0);
-    g.add(box(0.5, 0.2, 0.4, S('#8a8f94'), B.x1 - 0.5, 0.8, 4.5)); // pia
+    g.add(box(1.1, 0.12, 0.5, S('#3b3f45'), B.x0 + 4.6, 0.85, 4.65)); // bancada com pia
+    g.add(box(1.1, 0.8, 0.45, S('#d9d9d6'), B.x0 + 4.6, 0.4, 4.65));
+    poster(g, '#7fd4f0', B.x0 + 3.5, 1.5, 4.84, 0.5, 0.6, Math.PI);
+    poster(g, '#f08a3c', B.x0 + 5.1, 1.5, 4.84, 0.6, 0.7, Math.PI);
+    poster(g, '#f2d230', B.x1 - 0.14, 1.0, 3.2, 0.7, 0.9, -Math.PI / 2);
+    garland(g, B.x0 + 0.3, B.x1 - 0.3, 3.0);
   },
   brincar(g, f) {
     const { B } = f;
@@ -116,6 +136,8 @@ const decorators = {
     cubby(g, B.x1 - 0.4, 1.5, 3.4, 0.4, 1.2, 1.6, '#ece6d8');
     cubby(g, B.x0 + 0.4, 1.2, 4.2, 0.4, 1.0, 1.2, '#f2f0ea');
     g.add(slab(B.x0 + 0.1, B.x0 + 0.2, 0, H, 1.2, 2.2, S(PALETTE.brincar))); // faixa roxa da porta
+    for (let i = 0; i < 4; i++) g.add(box(0.95, 0.9, 0.35, S('#f7f7f5'), B.x0 + 0.9 + i * 1.0, 2.0, 4.7)); // armários altos brancos
+    garland(g, B.x0 + 0.3, B.x1 - 0.3, 2.7);
   },
   arca(g, f) {
     const { B } = f;
@@ -134,6 +156,9 @@ const decorators = {
     cubby(g, B.x0 + 2.6, 1.0, 4.5, 1.0, 1.9, 0.5); // armário com brinquedos
     for (let i = 0; i < 4; i++) g.add(box(0.2, 0.2, 0.2, S(['#e85a5a', '#3a8de0', '#f2c230', '#47b36a'][i]), B.x0 + 2.3 + i * 0.25, 2.05, 4.5));
     tv(g, B.x1 - 1.0, 1.7, 4.84, 0);
+    for (let i = 0; i < 3; i++) g.add(box(0.8, 0.07, 0.4, S(['#1d5fb8', '#f2c230', '#2e9e4f'][i]), B.x0 + 2.6, 2.1 + i * 0.07, 4.5)); // colchonetes sobre o armário
+    for (let i = 0; i < 7; i++) { const b = blob(PALETTE.azul, 0.7, 0.5); b.position.set(B.x1 - 0.12, 0.5 + (i % 2) * 0.15, 1.6 + i * 0.45); b.rotation.y = -Math.PI / 2; g.add(b); } // onda azul na parede
+    garland(g, B.x0 + 0.3, B.x1 - 0.3, 2.4);
   },
   generico(g, f) { // banheiro, farol, apoio: modelo simples
     const { B, dir } = f;
