@@ -116,11 +116,11 @@ main{z-index:1}
 /* ---- faixas de marca: a decoracao vive em faixas reservadas e NUNCA atras de texto ---- */
 .brand{position:relative;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;height:64px;background:var(--card);border-bottom:5px solid var(--acc)}
 .brand .brand-logo{position:relative;z-index:1;height:42px;width:auto}
-body.hero-on .brand{height:clamp(215px,30vh,290px);border-bottom:0;background:repeating-conic-gradient(from -5deg at 50% 50%,#fcd400 0 10deg,var(--bg) 10deg 20deg)}
-body.hero-on .brand::after{content:"";position:absolute;inset:auto 0 0 0;height:38%;background:linear-gradient(transparent,var(--bg))}
+body.hero-on .brand{height:clamp(200px,29vh,280px);border-bottom:0;border-radius:0 0 40px 40px;box-shadow:0 14px 26px -16px rgba(60,10,70,.7);
+  background:radial-gradient(circle at 90% 4%,transparent 0 62px,rgba(249,207,0,.9) 63px 68px,transparent 69px),radial-gradient(circle at 90% 4%,rgba(255,255,255,.07) 0 62px,transparent 63px),radial-gradient(circle at 4% 104%,rgba(255,255,255,.10) 0 110px,transparent 111px),radial-gradient(circle at 14% 24%,rgba(106,171,228,.65) 0 6px,transparent 7px),radial-gradient(circle at 84% 78%,rgba(255,255,255,.22) 0 4px,transparent 5px),linear-gradient(155deg,#a42cb8 0%,#8b1a9c 48%,#5f1470 100%)}
 body.hero-on .brand .brand-logo{height:76%;aspect-ratio:1;width:auto;object-fit:contain;padding:5%;border-radius:50%;background:var(--bg);box-shadow:0 0 0 6px rgba(255,255,255,.75),var(--shadow)}
 /* faixa fina nas cores da logo, so nas telas calmas */
-.foot{display:none;flex:none;height:10px}
+.foot{display:none;flex:none;height:6px}
 body.hero-on .foot{display:flex}
 .foot i{flex:1}.foot i:nth-child(1){background:#f9cf00}.foot i:nth-child(2){background:#8b1a9c}.foot i:nth-child(3){background:#6aabe4}.foot i:nth-child(4){background:#00ac69}.foot i:nth-child(5){background:#f3816e}
 /* cadastro em 2 passos */

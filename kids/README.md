@@ -19,7 +19,7 @@ kids/
 Baseada no Instagram @videirakids e no painel de check-in: fundo creme, roxo,
 amarelo, azul e coral; títulos grossos em roxo com sombra amarela (Baloo 2),
 texto em Nunito; pílula amarela, formas arredondadas nos cantos (assets
-`deco-*.svg`), raios de sol amarelos com a logo na tela inicial, faixa amarela
+`deco-*.svg`), cabeçalho roxo com degradê, curva suave e detalhes em amarelo e azul na tela inicial, faixa amarela
 e as cores das salas do painel (Ninho, Arca, Reino, Safári, Connect). Modo
 escuro automático. Logo e imagens das salas em `kids/assets/`.
 
