@@ -36,6 +36,7 @@ const BLOCK_RECTS = [
   { x0: 0, x1: 2.1, z0: -4.9, z1: -1.1 }, // palco do Culto (toda a ponta da sala)
   { x0: 7.2, x1: 8.3, z0: -4.6, z1: -2.9 }, // mesa de som e cadeira
   { x0: 7.95, x1: 8.3, z0: -2.85, z1: -1.45 }, // nicho e cadeirinhas
+  { x0: 8.4, x1: 14, z0: -2.3, z1: -2.1 }, // cercadinho do Ninho, de parede a parede
   { x0: 14, x1: 15.1, z0: -3.3, z1: -1.0 }, // corredorzinho do banheiro
   { x0: 16.1, x1: 17.2, z0: -3.3, z1: -1.0 },
   { x0: OUTDOOR.desk.x - 1, x1: OUTDOOR.desk.x + 1, z0: OUTDOOR.desk.z - 0.6, z1: OUTDOOR.desk.z + 0.6 },

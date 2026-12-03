@@ -122,30 +122,27 @@ const decorators = {
         const b = blob(c, 0.9 * s + 0.3, 0.7 * s + 0.2); b.position.set(B.x0 + 0.9 + i * 1.6, 0.8 + r() * 0.3, -4.86); g.add(b);
       });
     }
-    for (const x of [B.x0 + 0.9, B.x0 + 2.4]) g.add(box(0.7, 0.9, 1.3, white, x, 0.45, -4.1)); // berços
-    g.add(box(0.7, 0.7, 0.7, S('#2a56c6'), B.x0 + 3.3, 0.35, -4.4)); // poltrona azul
     g.add(slab(B.x0 + 0.1, B.x1 - 0.1, 0, 0.02, B.z0 + 0.1, B.z1 - 0.1, S('#efe9dc'))); // piso bege claro
-    // berços brancos encostados na parede esquerda
-    for (let i = 0; i < 3; i++) {
-      const z = -1.9 - i * 0.95;
+    // Cercadinho de varetas coloridas atravessando a sala inteira, de parede a parede;
+    // atrás dele, o tatame de EVA cobre quase todo o espaço até o fundo.
+    const colors = ['#e8c21a', '#3a8de0', '#e85a5a', '#47b36a', '#f08fb8'];
+    const fx0 = B.x0 + 0.12, fx1 = B.x1 - 0.12, fz = -2.2;
+    for (let x = fx0, i = 0; x <= fx1; x += 0.14, i++) g.add(box(0.035, 0.62, 0.035, S(colors[i % 5]), x, 0.31, fz));
+    g.add(slab(fx0, fx1, 0.6, 0.66, fz - 0.02, fz + 0.02, S('#f2d230')));   // corrimão amarelo
+    g.add(slab(fx0, fx1, 0.0, 0.05, fz - 0.02, fz + 0.02, S('#f2d230')));   // base amarela
+    const tc = ['#d63a2f', '#3a8de0', '#47b36a', '#f2d230'];
+    const tx0 = B.x0 + 1.0, tx1 = B.x1 - 0.25, tz0 = -4.85, tz1 = -2.35;
+    const nx = Math.round((tx1 - tx0) / 0.9), nz = Math.round((tz1 - tz0) / 0.9);
+    for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) {
+      const x0 = tx0 + ((tx1 - tx0) * i) / nx, z0 = tz0 + ((tz1 - tz0) * k) / nz;
+      g.add(slab(x0 + 0.005, x0 + (tx1 - tx0) / nx - 0.005, 0, 0.03, z0 + 0.005, z0 + (tz1 - tz0) / nz - 0.005, S(tc[(i + k) % 4])));
+    }
+    // berços brancos encostados na parede esquerda, dentro do cercadinho
+    for (const z of [-2.85, -3.85]) {
       g.add(box(0.7, 0.55, 0.85, white, B.x0 + 0.5, 0.3, z));
       g.add(box(0.7, 0.35, 0.05, white, B.x0 + 0.5, 0.85, z - 0.43));
       g.add(box(0.7, 0.3, 0.05, white, B.x0 + 0.5, 0.8, z + 0.43));
     }
-    // poltronas azuis
-    for (const dz of [0, 0.7]) g.add(box(0.6, 0.75, 0.6, S('#2a56c6'), B.x0 + 0.5, 0.38, -4.6 + dz * 0));
-    g.add(box(0.55, 0.65, 0.55, S('#2a56c6'), B.x0 + 1.25, 0.33, -4.6));
-    // cercadinho de varetas coloridas com tapete de EVA e casinha-estante
-    const colors = ['#e8c21a', '#3a8de0', '#e85a5a', '#47b36a', '#f08fb8'];
-    const fx0 = 11.6, fx1 = B.x1 - 0.1, fz = -2.2;
-    for (let x = fx0; x <= fx1; x += 0.14) g.add(box(0.035, 0.62, 0.035, S(colors[Math.floor((x - fx0) / 0.14) % 5]), x, 0.31, fz));
-    for (let z = fz - 0.14; z > -4.7; z -= 0.14) g.add(box(0.035, 0.62, 0.035, S(colors[Math.floor((fz - z) / 0.14) % 5]), fx0, 0.31, z));
-    g.add(slab(fx0, fx1, 0.6, 0.66, fz - 0.02, fz + 0.02, S('#f2d230')));
-    g.add(slab(fx0 - 0.02, fx0 + 0.02, 0.6, 0.66, -4.7, fz, S('#f2d230')));
-    [['#d63a2f', 0], ['#3a8de0', 1], ['#47b36a', 2], ['#f2d230', 3]].forEach(([c, i]) => {
-      const cx = fx0 + 0.6 + (i % 2) * 0.9, cz = -2.7 - Math.floor(i / 2) * 0.9;
-      g.add(slab(cx - 0.45, cx + 0.45, 0, 0.03, cz - 0.45, cz + 0.45, S(c)));
-    });
     g.add(box(0.8, 1.1, 0.35, white, B.x1 - 0.6, 0.55, -4.65)); // estante em forma de casinha
     g.add(box(0.7, 0.9, 0.05, S('#f0e8d8'), B.x1 - 0.6, 0.6, -4.5));
     g.add(box(0.7, 0.45, 0.7, S('#8a8f95'), 12.5, 0.23, -4.5)); // cercadinho de bolinhas

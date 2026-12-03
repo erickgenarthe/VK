@@ -42,7 +42,8 @@ export const ROOMS = [
     'Aqui as crianças louvam, adoram e ouvem a Palavra de Deus. Também aprendem sobre generosidade, num momento pensado para a idade delas.',
     true, 7.6), // porta no final da sala, na ponta oposta ao palco
   room('ninho', 'Ninho', 'left', 8.4, 14, PALETTE.ninho, '0 a 1 ano',
-    'É a sala dos bebês. Fazemos dinâmicas de interação com foco sensorial, e a equipe fala, ora e apresenta a Palavra de Jesus para eles desde bem novinhos.'),
+    'É a sala dos bebês. Fazemos dinâmicas de interação com foco sensorial, e a equipe fala, ora e apresenta a Palavra de Jesus para eles desde bem novinhos.',
+    true, 9.1), // porta no canto, ao lado da porta do Culto
   room('banheiro', 'Banheiro', 'left', 14, 17.2, '#1f5fbf', null,
     'Um corredorzinho leva às cabines, todas pensadas para crianças, com vaso sanitário e papel higiênico, e a uma bancada com pias e espelho.'),
   room('farol', 'Farol', 'left', 17.2, 20, '#d9482b', null,
@@ -89,8 +90,12 @@ const points = [
   wp('fim', 24, 0, 'corridor'),
 ];
 // Ponto de parada dentro da sala: logo depois da porta, de frente para o fundo da sala.
-const roomPoints = ROOMS.map((r) =>
-  wp(r.id, r.door.x, r.side === 'left' ? -2.5 : 2.5, 'room', r.id, ['c-' + r.id]));
+// No Ninho o cercadinho atravessa a sala a 1,2 m da porta: a parada fica antes dele.
+const ROOM_DEPTH = { ninho: 1.75 };
+const roomPoints = ROOMS.map((r) => {
+  const d = ROOM_DEPTH[r.id] ?? 2.5;
+  return wp(r.id, r.door.x, r.side === 'left' ? -d : d, 'room', r.id, ['c-' + r.id]);
+});
 
 export const WAYPOINTS = [...points, ...roomPoints];
 const byId = new Map(WAYPOINTS.map((w) => [w.id, w]));
