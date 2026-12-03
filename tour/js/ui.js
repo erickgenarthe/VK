@@ -31,7 +31,7 @@ export function createUI(root, handlers, canvas) {
   const menu = h('div', 'rooms-menu');
   menu.hidden = true;
   const roomButtons = [];
-  const entries = [{ id: 'tenda', name: 'Check-in' }, { id: 'rampa-base', name: 'Rampa' }, { id: 'entrada', name: 'Entrada' }, ...ROOMS.map((r) => ({ id: r.id, name: r.name }))];
+  const entries = [{ id: 'tenda', name: 'Check-in' }, { id: 'rampa-base', name: 'Rampa' }, { id: 'entrada', name: 'Entrada' }, ...ROOMS.map((r) => ({ id: r.id, name: r.name })), { id: 'fim', name: 'Fim do corredor' }];
   for (const e of entries) {
     const b = h('button', 'btn room', e.name);
     b.setAttribute('data-id', e.id);

@@ -19,6 +19,7 @@ export const TOUR_STOPS = [
   roomStop('brincar', Math.PI / 2),
   roomStop('arca', Math.PI / 2),
   roomStop('apoio', Math.PI / 2),
+  { waypointId: 'fim', title: 'Fim do corredor', text: 'O corredor segue até o bebedouro e a sala de materiais, e daí para o restante da igreja.', yaw: 0 },
 ];
 
 export function tourPath() {

@@ -89,8 +89,17 @@ function buildCorridor(m) {
   }
   g.add(slab(0.2, 0.75, 0, H, z0 + T / 2, z0 + T / 2 + 0.12, m.solid('#555b63')));
   g.add(slab(0.2, 0.75, 0, H, z1 - T / 2 - 0.12, z1 - T / 2, m.solid('#555b63')));
-  g.add(slab(x1 - 0.02, x1, 0.9, 2.3, -0.7, 0.7, new THREE.MeshBasicMaterial({ color: '#6fbf7a' })));
-  for (let z = -0.6; z <= 0.61; z += 0.2) g.add(box(0.03, 1.4, 0.03, m.solid('#4a4f55'), x1 - 0.04, 1.6, z));
+  // fim do corredor: bebedouro, porta da sala de materiais e placa para o restante da igreja
+  g.add(box(0.4, 1.0, 0.3, m.solid('#e9ecef'), 23, 0.5, z1 - T / 2 - 0.15)); // bebedouro
+  g.add(box(0.3, 0.12, 0.2, m.solid('#2f9be0'), 23, 1.06, z1 - T / 2 - 0.15));
+  const sala = box(1.0, 2.1, 0.06, m.door, 24.8, 1.05, z0 + T / 2 + 0.03); // porta da sala de materiais
+  sala.name = 'porta-materiais';
+  g.add(sala);
+  const pl = textPlane('Sala de materiais', 0.9, 0.25, { bg: '#5b6168', fg: '#ffffff', font: 'bold 54px sans-serif' });
+  pl.position.set(24.8, 2.25, z0 + T / 2 + 0.02); pl.name = 'placa-materiais'; g.add(pl);
+  const fim = textPlane('Bebedouro\nSala de materiais\nRestante da igreja', 1.2, 0.7, { bg: '#eeede8', fg: '#2b2118', font: 'bold 52px sans-serif' });
+  fim.position.set(x1 - 0.03, 1.7, 0); fim.rotation.y = -Math.PI / 2; fim.name = 'placa-fim'; g.add(fim);
+  g.add(slab(x1 - 0.02, x1, 0.9, 2.3, -0.7, 0.7, new THREE.MeshBasicMaterial({ color: '#cfe3d4' })));
   // parede do fundo e entrada (abertura de 1,6 m com verga)
   g.add(slab(x1, x1 + T, 0, H, z0 - T / 2, z1 + T / 2, m.wall));
   const open = 0.8;

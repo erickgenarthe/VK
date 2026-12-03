@@ -39,21 +39,21 @@ const room = (id, name, side, x0, x1, color, age, caption, known = true) => ({
 
 export const ROOMS = [
   room('culto', 'Estação Culto', 'left', 0, 8.4, PALETTE.culto, null,
-    'Aqui as crianças vivem o momento do culto: música, histórias e brincadeiras num palco só delas.'),
+    'Aqui as crianças louvam, adoram e ouvem a Palavra de Deus. Também aprendem sobre generosidade, num momento pensado para a idade delas.'),
   room('ninho', 'Ninho', 'left', 8.4, 14, PALETTE.ninho, '0 a 1 ano',
-    'O Ninho acolhe os bebês com berços, cercadinho e muito cuidado. "Antes mesmo de formá-lo no ventre, eu o escolhi."'),
+    'É a sala dos bebês. Fazemos dinâmicas de interação com foco sensorial, e a equipe fala, ora e apresenta a Palavra de Jesus para eles desde bem novinhos.'),
   room('banheiro', 'Banheiro', 'left', 14, 17.2, '#1f5fbf', null,
-    'Banheiro do Kids: pias baixinhas, boxes com porta de vidro e tudo perto das salas.'),
+    'Um corredorzinho leva às cabines, todas pensadas para crianças, com vaso sanitário e papel higiênico, e a uma bancada com pias e espelho.'),
   room('farol', 'Farol', 'left', 17.2, 20, '#d9482b', null,
-    'O Farol é um cantinho calmo e inclusivo: tapete macio e luz suave. "Eu vejo uma igreja inclusiva."'),
+    'Sala de acolhimento para crianças com necessidades especiais, quando precisarem. Elas participam de todas as salas e, se for preciso, são levadas com carinho ao Farol.'),
   room('oficina', 'Estação Oficina', 'right', 0, 5.7, PALETTE.oficina, null,
-    'Na Oficina, cada criança é um artista: mesas, cores e muita criatividade.'),
+    'É a sala criativa: as crianças fazem atividades baseadas na Palavra que foi pregada, ou que será pregada, na Estação Culto.'),
   room('brincar', 'Estação Brincar', 'right', 5.7, 11.4, PALETTE.brincar, null,
-    'Sala ampla para brincar, correr e fazer amigos.'),
+    'Antes da brincadeira, a turma faz uma conversa em rodinha e uma dinâmica sobre a Palavra. Depois, é hora de brincar e fazer amigos.'),
   room('arca', 'Arca', 'right', 11.4, 17.2, PALETTE.arca, '2 a 3 anos',
-    'A Arca é o espaço dos pequenos de 2 a 3 anos: tatame macio, brinquedos e atividades.'),
+    'Um mini culto para crianças de 2 a 3 anos, com louvor, história e a Palavra no ritmo dos pequenos.'),
   room('apoio', 'Sala de apoio', 'right', 17.2, 20, PALETTE.neutro, null,
-    'Sala de apoio: onde a equipe guarda brinquedos e materiais para cuidar bem das crianças.'),
+    'Sala dos voluntários: é onde ficam todo o material do Videira Kids e as coisas da equipe que cuida das crianças.'),
 ];
 
 export const OUTDOOR = {
@@ -74,7 +74,7 @@ const wp = (id, x, z, kind, roomId = null, neighbors = [], pano = null) =>
 const doorStops = ROOMS.map((r) => ({ r, x: r.door.x })).sort((a, b) => a.x - b.x || a.r.id.localeCompare(b.r.id));
 
 const chainIds = ['tenda', 'cama-elastica', 'rampa-base', 'rampa-topo', 'patamar', 'entrada',
-  ...doorStops.map((d) => 'c-' + d.r.id)];
+  ...doorStops.map((d) => 'c-' + d.r.id), 'fim'];
 
 const points = [
   wp('tenda', -19.5, -6.5, 'outdoor'),
@@ -84,6 +84,7 @@ const points = [
   wp('patamar', -1.1, 0, 'ramp'),
   wp('entrada', 1, 0, 'corridor'),
   ...doorStops.map((d) => wp('c-' + d.r.id, d.x, 0, 'corridor')),
+  wp('fim', 24, 0, 'corridor'),
 ];
 // Ponto de parada dentro da sala: logo depois da porta, de frente para o fundo da sala.
 const roomPoints = ROOMS.map((r) =>
