@@ -11,10 +11,10 @@ test('um filho nomeado por sala e um para o corredor', () => {
   for (const r of ROOMS) assert.ok(b.getObjectByName(r.id), r.id);
   assert.ok(b.getObjectByName('corredor'));
 });
-test('caixa limite cobre x 0..20 e z -5..5', () => {
+test('caixa limite cobre x 0..26 e z -5..5', () => {
   const b = buildBuilding();
   const bb = new THREE.Box3().setFromObject(b);
-  assert.ok(Math.abs(bb.min.x - 0) < 0.25 && Math.abs(bb.max.x - 20) < 0.25, `${bb.min.x} ${bb.max.x}`);
+  assert.ok(Math.abs(bb.min.x - 0) < 0.25 && Math.abs(bb.max.x - 26) < 0.25, `${bb.min.x} ${bb.max.x}`);
   assert.ok(Math.abs(bb.min.z + 5) < 0.25 && Math.abs(bb.max.z - 5) < 0.25, `${bb.min.z} ${bb.max.z}`);
 });
 test('há vão de porta em cada sala (nenhum mesh na altura de 1 m)', () => {

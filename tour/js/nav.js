@@ -33,6 +33,8 @@ const RAIL_X = OUTDOOR.ramp.x0;
 const BLOCK_RECTS = [
   { x0: RAIL_X - 0.2, x1: RAIL_X, z0: OUTDOOR.ramp.z0, z1: OUTDOOR.landing.z1 },
   { x0: RAIL_X - 0.2, x1: -0.1, z0: OUTDOOR.landing.z1, z1: OUTDOOR.landing.z1 + 0.2 },
+  { x0: 14, x1: 15.0, z0: -3.1, z1: -1.0 }, // corredorzinho do banheiro
+  { x0: 16.2, x1: 17.2, z0: -3.1, z1: -1.0 },
   { x0: OUTDOOR.desk.x - 1, x1: OUTDOOR.desk.x + 1, z0: OUTDOOR.desk.z - 0.6, z1: OUTDOOR.desk.z + 0.6 },
 ];
 const T = OUTDOOR.trampoline;

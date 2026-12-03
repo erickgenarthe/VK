@@ -23,7 +23,7 @@ export const PALETTE = {
 export const WALL_HEIGHT = 2.8;
 export const BUILDING_FLOOR_Y = 0.6; // piso do prédio fica no topo da rampa
 
-export const CORRIDOR = { x0: 0, x1: 20, z0: -1, z1: 1 };
+export const CORRIDOR = { x0: 0, x1: 26, z0: -1, z1: 1 };
 
 const room = (id, name, side, x0, x1, color, age, caption, known = true) => ({
   id,

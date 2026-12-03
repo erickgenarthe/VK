@@ -32,16 +32,10 @@ function tent(m) {
   g.add(slab(t.x0, t.x1, 2.75, 2.85, t.z0 - 0.05, t.z1 + 0.05, m.solid('#8f9aa3')));
   // banner "Videira Kids" ao fundo (lado -x... fica atrás do balcão, no lado de z negativo)
   const banner = textPlane('VIDEIRA\nkids', 5, 2.2, { bg: '#ffffff', fg: '#2f5fd0', font: 'bold 120px sans-serif' });
-  const bannerTex = logoTexture(1024, 460, '#ffffff');
+  const bannerTex = logoTexture(2048, 920, '#ffffff');
   if (bannerTex) banner.material = new THREE.MeshBasicMaterial({ map: bannerTex });
   banner.position.set(cx, 1.5, t.z0 + 0.1);
   g.add(banner);
-  const r = rng(5);
-  [PALETTE.verde, PALETTE.amarelo, PALETTE.azul, PALETTE.roxo, PALETTE.laranja].forEach((c, i) => {
-    const b = blob(c, 0.8 + r() * 0.6, 0.8 + r() * 0.8);
-    b.position.set(t.x0 + 0.8 + i * 2, 0.5 + r() * 1.5, t.z0 + 0.12);
-    g.add(b);
-  });
   return g;
 }
 

@@ -14,7 +14,7 @@ function canvasTexture(w, h, draw, { repeat = null } = {}) {
   draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
+  t.anisotropy = 8;
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
   return t;
 }
@@ -59,7 +59,7 @@ function squiggle(ctx, x0, y0, len, amp, color, width, rand) {
 
 /** Trecho de parede do corredor (largura em metros): fundo cinza claro com murais. */
 export function corridorWallTexture(widthM, heightM, seed) {
-  const ppm = 200;
+  const ppm = 300;
   const W = Math.max(64, Math.round(widthM * ppm)), Hh = Math.round(heightM * ppm);
   return canvasTexture(W, Hh, (ctx, w, h) => {
     const rand = rng(seed);
@@ -111,7 +111,7 @@ export function logoTexture(w = 512, h = 256, bg = null) {
 
 /** Mural da Estação Oficina: linhas onduladas coloridas sobre parede cinza. */
 export function oficinaMural(widthM, heightM) {
-  const ppm = 160;
+  const ppm = 280;
   return canvasTexture(Math.round(widthM * ppm), Math.round(heightM * ppm), (ctx, w, h) => {
     const rand = rng(21);
     ctx.fillStyle = '#c9c9c6'; ctx.fillRect(0, 0, w, h);
@@ -127,7 +127,7 @@ export function oficinaMural(widthM, heightM) {
 
 /** Mural do Ninho: colinas, árvores, nuvens, sol e um leão. */
 export function ninhoMural(widthM, heightM) {
-  const ppm = 160;
+  const ppm = 280;
   return canvasTexture(Math.round(widthM * ppm), Math.round(heightM * ppm), (ctx, w, h) => {
     const rand = rng(33);
     ctx.fillStyle = '#d9dcd2'; ctx.fillRect(0, 0, w, h);
@@ -149,7 +149,7 @@ export function ninhoMural(widthM, heightM) {
 
 /** Mural da Arca: onda azul e a palavra "arca". */
 export function arcaMural(widthM, heightM) {
-  const ppm = 160;
+  const ppm = 280;
   return canvasTexture(Math.round(widthM * ppm), Math.round(heightM * ppm), (ctx, w, h) => {
     ctx.fillStyle = '#dedfdb'; ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = '#1fa2d8'; ctx.lineWidth = h * 0.05; ctx.lineCap = 'round';
