@@ -1,0 +1,20 @@
+// node render/plan.mjs <sala> <saida.png>  — planta vista de cima de uma sala, com legendas.
+import { build } from 'esbuild';
+import { writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const [id, out] = process.argv.slice(2);
+const r = await build({ entryPoints: [path.join(root, 'render/plan-entry.js')], bundle: true, format: 'iife', write: false });
+const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const p = await b.newPage();
+p.on('pageerror', (e) => console.error('ERR', e.message));
+await p.setContent('<html><body></body></html>');
+await p.addScriptTag({ content: r.outputFiles[0].text });
+const res = await p.evaluate((id) => window.renderPlan(id), id);
+writeFileSync(out, Buffer.from(res.url.split(',')[1], 'base64'));
+await b.close();
+console.log('ok', out);
