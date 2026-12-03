@@ -92,22 +92,37 @@ const decorators = {
     }
     for (const x of [B.x0 + 0.9, B.x0 + 2.4]) g.add(box(0.7, 0.9, 1.3, white, x, 0.45, -4.1)); // berços
     g.add(box(0.7, 0.7, 0.7, S('#2a56c6'), B.x0 + 3.3, 0.35, -4.4)); // poltrona azul
-    // cercadinho colorido
-    const colors = ['#e8c21a', '#3a8de0', '#e85a5a', '#47b36a'];
-    for (let i = 0; i < 10; i++) {
-      g.add(box(0.04, 0.6, 0.04, S(colors[i % 4]), B.x0 + 1.2 + i * 0.22, 0.3, -2.4));
+    g.add(slab(B.x0 + 0.1, B.x1 - 0.1, 0, 0.02, B.z0 + 0.1, B.z1 - 0.1, S('#efe9dc'))); // piso bege claro
+    // berços brancos encostados na parede esquerda
+    for (let i = 0; i < 3; i++) {
+      const z = -1.9 - i * 0.95;
+      g.add(box(0.7, 0.55, 0.85, white, B.x0 + 0.5, 0.3, z));
+      g.add(box(0.7, 0.35, 0.05, white, B.x0 + 0.5, 0.85, z - 0.43));
+      g.add(box(0.7, 0.3, 0.05, white, B.x0 + 0.5, 0.8, z + 0.43));
     }
-    g.add(slab(B.x0 + 1.2, B.x0 + 3.4, 0.58, 0.64, -2.42, -2.38, S('#e8c21a')));
-    g.add(slab(B.x0 + 1.2, B.x0 + 3.4, 0, 0.02, -3.6, -2.4, S('#d9453f'))); // tatame
-    g.add(box(1, 0.5, 1, S('#bfe3f5'), B.x1 - 1, 0.25, -2.2)); // piscina de bolinhas
-    for (let i = 0; i < 6; i++) {
-      const s = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), S(['#e85a5a', '#3a8de0', '#f2c230', '#47b36a'][i % 4]));
-      s.position.set(B.x1 - 1.3 + (i % 3) * 0.3, 0.55, -2.4 + Math.floor(i / 3) * 0.4);
-      g.add(s);
+    // poltronas azuis
+    for (const dz of [0, 0.7]) g.add(box(0.6, 0.75, 0.6, S('#2a56c6'), B.x0 + 0.5, 0.38, -4.6 + dz * 0));
+    g.add(box(0.55, 0.65, 0.55, S('#2a56c6'), B.x0 + 1.25, 0.33, -4.6));
+    // cercadinho de varetas coloridas com tapete de EVA e casinha-estante
+    const colors = ['#e8c21a', '#3a8de0', '#e85a5a', '#47b36a', '#f08fb8'];
+    const fx0 = 11.6, fx1 = B.x1 - 0.1, fz = -2.2;
+    for (let x = fx0; x <= fx1; x += 0.14) g.add(box(0.035, 0.62, 0.035, S(colors[Math.floor((x - fx0) / 0.14) % 5]), x, 0.31, fz));
+    for (let z = fz - 0.14; z > -4.7; z -= 0.14) g.add(box(0.035, 0.62, 0.035, S(colors[Math.floor((fz - z) / 0.14) % 5]), fx0, 0.31, z));
+    g.add(slab(fx0, fx1, 0.6, 0.66, fz - 0.02, fz + 0.02, S('#f2d230')));
+    g.add(slab(fx0 - 0.02, fx0 + 0.02, 0.6, 0.66, -4.7, fz, S('#f2d230')));
+    [['#d63a2f', 0], ['#3a8de0', 1], ['#47b36a', 2], ['#f2d230', 3]].forEach(([c, i]) => {
+      const cx = fx0 + 0.6 + (i % 2) * 0.9, cz = -2.7 - Math.floor(i / 2) * 0.9;
+      g.add(slab(cx - 0.45, cx + 0.45, 0, 0.03, cz - 0.45, cz + 0.45, S(c)));
+    });
+    g.add(box(0.8, 1.1, 0.35, white, B.x1 - 0.6, 0.55, -4.65)); // estante em forma de casinha
+    g.add(box(0.7, 0.9, 0.05, S('#f0e8d8'), B.x1 - 0.6, 0.6, -4.5));
+    g.add(box(0.7, 0.45, 0.7, S('#8a8f95'), 12.5, 0.23, -4.5)); // cercadinho de bolinhas
+    for (let i = 0; i < 8; i++) {
+      const sph = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), S(['#e85a5a', '#3a8de0', '#f2c230', '#47b36a'][i % 4]));
+      sph.position.set(12.3 + (i % 4) * 0.12, 0.5, -4.4 - Math.floor(i / 4) * 0.2); g.add(sph);
     }
-    cubby(g, B.x1 - 0.5, 0.7, -4.5, 0.8, 1.2, 0.6); // casinha-estante
+    g.add(box(0.2, 0.25, 0.8, S('#f1f1ee'), B.x1 - 0.2, 2.3, -3.4)); // ar-condicionado
     label(g, 'ninho', 0.9, 0.35, B.x1 - 0.14, 1.9, -2.6, Math.PI / 2, { fg: '#e46f86', font: 'bold 80px sans-serif' });
-    const rosa = blob('#f08aa0', 0.5, 0.5); rosa.position.set(B.x1 - 0.14, 2.35, -2.6); rosa.rotation.y = Math.PI / 2; g.add(rosa);
     tv(g, B.x1 - 1.6, 1.6, -4.84, 0);
   },
   oficina(g, f) {
