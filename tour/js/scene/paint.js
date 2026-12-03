@@ -153,13 +153,40 @@ export function ninhoMural(widthM, heightM) {
 export function arcaMural(widthM, heightM) {
   const ppm = 280;
   return canvasTexture(Math.round(widthM * ppm), Math.round(heightM * ppm), (ctx, w, h) => {
-    ctx.fillStyle = '#dedfdb'; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = '#1fa2d8'; ctx.lineWidth = h * 0.05; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(w * 0.05, h * 0.3);
-    for (let i = 0; i < 4; i++) ctx.quadraticCurveTo(w * (0.1 + i * 0.1), h * (i % 2 ? 0.45 : 0.15), w * (0.15 + i * 0.1), h * 0.3);
+    ctx.fillStyle = '#d8d9d6'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#1b1b1d'; ctx.lineWidth = Math.max(3, h * 0.008); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const circ = (x, y, r) => { ctx.beginPath(); ctx.arc(x * w, y * h, r * h, 0, Math.PI * 2); ctx.stroke(); };
+    const cloud = (x, y) => { ctx.beginPath(); ctx.arc(x * w, y * h, 0.05 * h, Math.PI, 0); ctx.arc((x + 0.03) * w, y * h, 0.06 * h, Math.PI, 0); ctx.arc((x + 0.065) * w, y * h, 0.04 * h, Math.PI, 0); ctx.closePath(); ctx.stroke(); };
+    cloud(0.13, 0.34); cloud(0.47, 0.4);
+    // sol em espiral
+    circ(0.62, 0.36, 0.07); ctx.beginPath(); ctx.arc(0.62 * w, 0.36 * h, 0.03 * h, 0, Math.PI * 1.6); ctx.stroke();
+    for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; ctx.beginPath(); ctx.moveTo(w * 0.62 + Math.cos(a) * 0.1 * h, h * 0.36 + Math.sin(a) * 0.1 * h); ctx.lineTo(w * 0.62 + Math.cos(a) * 0.14 * h, h * 0.36 + Math.sin(a) * 0.14 * h); ctx.stroke(); }
+    // galhos com folhas
+    ctx.beginPath(); ctx.moveTo(w * 0.7, h * 0.1); ctx.quadraticCurveTo(w * 0.82, h * 0.22, w * 0.97, h * 0.1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w * 0.04, h * 0.6); ctx.quadraticCurveTo(w * 0.2, h * 0.55, w * 0.3, h * 0.48); ctx.stroke();
+    // zebra (listras), elefante, girafa e leão
+    ctx.fillStyle = '#1b1b1d'; ctx.beginPath(); ctx.ellipse(w * 0.15, h * 0.62, 0.025 * w, 0.06 * h, 0, 0, Math.PI * 2); ctx.fill();
+    for (let i = 0; i < 8; i++) ctx.fillRect(w * 0.14, h * (0.7 + i * 0.03), w * 0.03, h * 0.012);
+    circ(0.3, 0.68, 0.11); ctx.beginPath(); ctx.arc(0.255 * w, 0.64 * h, 0.07 * h, 0, Math.PI * 2); ctx.arc(0.345 * w, 0.64 * h, 0.07 * h, 0, Math.PI * 2); ctx.stroke(); // elefante
+    ctx.beginPath(); ctx.ellipse(w * 0.55, h * 0.58, 0.03 * w, 0.06 * h, 0, 0, Math.PI * 2); ctx.stroke(); // girafa
+    ctx.fillStyle = '#1b1b1d'; for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.arc((0.54 + (i % 2) * 0.02) * w, (0.68 + i * 0.03) * h, 0.008 * h, 0, Math.PI * 2); ctx.fill(); }
+    for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; ctx.beginPath(); ctx.arc(w * 0.87 + Math.cos(a) * 0.1 * h, h * 0.68 + Math.sin(a) * 0.1 * h, 0.03 * h, 0, Math.PI * 2); ctx.stroke(); }
+    circ(0.87, 0.68, 0.08);
+    ctx.beginPath(); ctx.moveTo(w * 0.35, h * 0.56); ctx.quadraticCurveTo(w * 0.5, h * 0.62, w * 0.65, h * 0.56); ctx.stroke(); // varal
+  });
+}
+
+/** Logo "arca" azul com onda, na parede dos armários. */
+export function arcaLogo(widthM, heightM) {
+  const ppm = 280;
+  return canvasTexture(Math.round(widthM * ppm), Math.round(heightM * ppm), (ctx, w, h) => {
+    ctx.fillStyle = '#dcdddb'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#2f9be0'; ctx.lineWidth = h * 0.09; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(w * 0.1, h * 0.35);
+    for (let i = 0; i < 4; i++) ctx.quadraticCurveTo(w * (0.18 + i * 0.2), h * (i % 2 ? 0.55 : 0.12), w * (0.28 + i * 0.2), h * 0.35);
     ctx.stroke();
-    ctx.fillStyle = '#1fa2d8'; ctx.font = `bold ${h * 0.34}px "Trebuchet MS", sans-serif`; ctx.textAlign = 'left';
-    ctx.fillText('arca', w * 0.06, h * 0.78);
+    ctx.fillStyle = '#2f9be0'; ctx.font = `${h * 0.34}px "Trebuchet MS", sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText('arca', w * 0.5, h * 0.88);
   });
 }
 

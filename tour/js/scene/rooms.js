@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { ROOMS, PALETTE, WALL_HEIGHT as H } from '../data/plan.js';
 import { makeMaterials, slab, box, blob, textPlane, rng } from './materials.js';
-import { oficinaMural, ninhoMural, arcaMural } from './paint.js';
+import { oficinaMural, ninhoMural, arcaMural, arcaLogo } from './paint.js';
 
 const m = makeMaterials();
 const S = (c) => m.solid(c);
@@ -196,109 +196,29 @@ const decorators = {
   },
   arca(g, f) {
     const { B } = f;
-    g.add(slab(B.x0 + 0.1, B.x1 - 0.1, 0, 0.03, B.z0 + 0.1, B.z1 - 0.1, S('#2fcf9a'))); // tatame verde
-    for (let i = 0; i < 9; i++) for (let j = 0; j < 6; j++) {
-      if ((i + j) % 2 === 0) continue;
-      g.add(slab(B.x0 + 0.1 + i * 0.6, B.x0 + 0.7 + i * 0.6, 0.03, 0.035, B.z0 + 0.1 + j * 0.6, B.z0 + 0.7 + j * 0.6, S('#f08fb8')));
-    }
-    if (!mural(g, arcaMural(2.4, 1.4), 2.4, 1.4, B.x0 + 1.5, 1.5, 4.865, Math.PI)) {
-      const w = blob(PALETTE.azul, 0.9, 0.35); w.position.set(B.x0 + 1.1, 1.5, 4.86); w.rotation.y = Math.PI; g.add(w);
-      label(g, 'arca', 1.0, 0.5, B.x0 + 1.1, 1.4, 4.85, Math.PI, { fg: '#1f8fd0', font: 'bold 80px sans-serif' });
-    }
-    table(g, B.x0 + 4.6, 1.8, 1.6, 0.7);
-    table(g, B.x0 + 4.6, 3.0, 1.6, 0.7);
-    for (let i = 0; i < 6; i++) chair(g, B.x0 + 4.1 + (i % 3) * 0.5, i < 3 ? 2.35 : 3.65, ['#7fa7d8', '#9a63c4', '#e68fb0'][i % 3]);
-    cubby(g, B.x0 + 2.6, 1.0, 4.5, 1.0, 1.9, 0.5); // armário com brinquedos
-    for (let i = 0; i < 4; i++) g.add(box(0.2, 0.2, 0.2, S(['#e85a5a', '#3a8de0', '#f2c230', '#47b36a'][i]), B.x0 + 2.3 + i * 0.25, 2.05, 4.5));
-    tv(g, B.x1 - 1.0, 1.7, 4.84, 0);
-    for (let i = 0; i < 3; i++) g.add(box(0.8, 0.07, 0.4, S(['#1d5fb8', '#f2c230', '#2e9e4f'][i]), B.x0 + 2.6, 2.1 + i * 0.07, 4.5)); // colchonetes sobre o armário
-    for (let i = 0; i < 7; i++) { const b = blob(PALETTE.azul, 0.7, 0.5); b.position.set(B.x1 - 0.12, 0.5 + (i % 2) * 0.15, 1.6 + i * 0.45); b.rotation.y = -Math.PI / 2; g.add(b); } // onda azul na parede
-    garland(g, B.x0 + 0.3, B.x1 - 0.3, 2.4);
-  },
-  banheiro(g, f) {
-    const { B } = f;
-    const granite = S('#5d5650'), glass = S('#c9e6d6'), tile = S('#f1f0ea'), wallM = S('#eeede8');
-    g.add(slab(B.x0 + 0.1, B.x1 - 0.1, 0, H, -4.9, -4.88, tile)); // azulejo branco no fundo
-    // corredorzinho de entrada: paredes laterais fecham o trecho até a porta interna
-    g.add(slab(B.x0 + 0.1, 15.1, 0, H, -3.3, -1.1, wallM));
-    g.add(slab(16.1, B.x1 - 0.1, 0, H, -3.3, -1.1, wallM));
-    g.add(slab(15.1, 16.1, 0, 0.03, -3.32, -3.2, S('#9a9388'))); // soleira de granito da porta interna
-    g.add(slab(15.1, 16.1, 0, 0.03, -1.3, -1.1, S('#9a9388'))); // soleira de granito na entrada
-    g.add(box(0.05, 2.1, 0.9, S('#e9e8e2'), 15.1, 1.05, -3.3)); // porta interna aberta
-    g.add(slab(15.45, 15.75, H - 0.02, H, -2.3, -2.0, new THREE.MeshBasicMaterial({ color: '#ffffff' }))); // luminária
-    g.add(box(0.02, 0.12, 0.08, white, 15.14, 1.2, -1.6)); // interruptor
-    // boxes de frente para a porta: portas de vidro fosco verde entre divisórias altas de granito
-    [14.25, 14.9, 15.55].forEach((x) => g.add(box(0.06, 2.0, 0.5, granite, x, 1.0, -4.6)));
-    [14.58, 15.22].forEach((x, i) => {
-      g.add(box(0.6, 1.9, 0.03, glass, x, 0.95, -4.35));
-      g.add(box(0.12, 0.17, 0.02, i ? S('#d9482b') : S('#1f5fbf'), x, 1.45, -4.33)); // cartaz masculino/feminino
+    g.add(slab(B.x0 + 0.1, B.x1 - 0.1, 0, 0.02, B.z0 + 0.1, B.z1 - 0.1, S('#eeece4'))); // piso claro
+    // parede do fundo: animais em linha preta, ar-condicionado e mesas baixas com cadeirinhas pastel
+    mural(g, arcaMural(5.4, 2.4), 5.4, 2.4, f.cx, 1.4, 4.865, Math.PI);
+    g.add(box(0.9, 0.25, 0.2, S('#f4f4f2'), f.cx - 0.3, 2.4, 4.78));
+    [B.x0 + 1.1, B.x0 + 2.7, B.x0 + 4.3].forEach((x) => {
+      table(g, x, 4.35, 1.4, 0.55);
+      chair(g, x - 0.35, 3.95, '#9ad4e0'); chair(g, x + 0.35, 3.95, '#e8a0a8');
     });
-    // pias na parede da direita: bancada de granito, cubas, espelho e saboneteira
-    const gx = B.x1 - 0.1;
-    g.add(slab(gx - 0.01, gx, 0.9, 2.3, -4.8, -3.4, S('#cdd6da'))); // espelho
-    g.add(box(0.55, 0.06, 1.5, granite, B.x1 - 0.4, 0.82, -4.1));
-    g.add(box(0.05, 0.3, 1.5, granite, gx - 0.03, 0.98, -4.1));
-    for (let i = 0; i < 3; i++) {
-      const z = -3.65 - i * 0.45;
-      g.add(box(0.38, 0.14, 0.4, white, B.x1 - 0.4, 0.92, z)); // cuba retangular
-      g.add(box(0.04, 0.22, 0.04, S('#c9ced2'), B.x1 - 0.2, 1.05, z)); // torneira
+    // parede da direita: logo "arca" entre dois armários brancos com nichos de brinquedos
+    const lg = arcaLogo(1.6, 0.8);
+    if (lg) mural(g, lg, 1.6, 0.8, B.x1 - 0.11, 1.55, 3.0, -Math.PI / 2);
+    else label(g, 'arca', 1.0, 0.5, B.x1 - 0.12, 1.4, 3.0, -Math.PI / 2, { fg: '#1f8fd0', font: 'bold 80px sans-serif' });
+    for (const z of [1.8, 4.2]) {
+      cubby(g, B.x1 - 0.25, 1.6, z, 0.4, 1.0, 0.9, '#f6f6f4');
+      g.add(box(0.4, 0.9, 0.9, white, B.x1 - 0.25, 0.55, z));
     }
-    g.add(box(0.12, 0.28, 0.2, S('#222'), gx - 0.06, 1.5, -3.6)); // dispensador de papel
-    g.add(slab(B.x0 + 0.1, B.x1 - 0.1, 0.0, 0.025, B.z0 + 0.1, B.z1 - 0.1, S('#efeee6')));
-    g.add(box(0.35, 0.28, 0.3, S('#9ad24a'), 16.2, 0.14, -4.0)); // banquinho verde
-    g.add(box(0.35, 0.55, 0.35, S('#2b2b2e'), B.x1 - 0.45, 0.28, -3.4)); // lixeira
-  },
-  farol(g, f) {
-    const { B } = f;
-    const gray = S('#8f969c');
-    g.add(slab(B.x0 + 0.1, B.x1 - 0.1, 0, H, -4.9, -4.88, gray));
-    g.add(slab(B.x1 - 0.12, B.x1 - 0.1, 0, H, B.z0 + 0.1, B.z1 - 0.1, gray));
-    g.add(slab(B.x0 + 0.1, B.x0 + 0.12, 0, H, B.z0 + 0.1, B.z1 - 0.1, gray));
-    const tiles = ['#d63a2f', '#f2d230', '#2d6fd0', '#2fb36a', '#3a8de0', '#d63a2f'];
-    tiles.forEach((c, i) => {
-      const cx = B.x0 + 0.6 + (i % 3) * 0.55, cz = -4.6 + Math.floor(i / 3) * 0.55;
-      g.add(slab(cx - 0.27, cx + 0.27, 0.0, 0.03, cz - 0.27, cz + 0.27, S(c)));
-    }); // tapete de EVA em quebra-cabeça
-    g.add(box(0.7, 0.2, 0.28, S('#e8a640'), B.x0 + 0.5, 0.15, -4.4)); // almofadas estampadas
-    g.add(box(0.7, 0.2, 0.28, S('#2d6fd0'), B.x0 + 0.5, 0.15, -4.1));
-    g.add(box(0.03, 0.6, 0.03, black, B.x0 + 1.6, 2.5, -3.7)); // pendente em peças de quebra-cabeça
-    g.add(box(0.12, 0.35, 0.12, white, B.x0 + 1.6, 2.2, -3.7));
-    tv(g, B.x0 + 0.14, 1.5, -2.8, Math.PI / 2);
-    g.add(box(0.35, 0.05, 0.9, white, B.x0 + 0.3, 1.95, -2.8)); // prateleira branca com borda azul
-    g.add(box(0.8, 0.25, 0.2, S('#f1f1ee'), B.x0 + 1.5, 2.3, -4.78)); // ar-condicionado
-    // estante organizadora branca com caixas coloridas e puff preto
-    g.add(box(0.9, 0.55, 0.3, white, B.x1 - 1.1, 0.3, -4.7));
-    ['#d63a2f', '#2d6fd0', '#2fb36a', '#f2d230'].forEach((c, i) => g.add(box(0.2, 0.15, 0.22, S(c), B.x1 - 1.4 + i * 0.22, 0.4, -4.7)));
-    g.add(box(0.45, 0.4, 0.45, S('#232428'), B.x1 - 0.5, 0.2, -3.7)); // puff
-    g.add(box(0.06, 1.2, 0.6, S('#1f6b78'), B.x0 + 0.2, 0.6, -3.5)); // colchonete encostado na parede
-    g.add(box(0.35, 0.4, 0.35, S('#2a4fb0'), B.x0 + 0.95, 0.2, -4.7)); // caixa azul de brinquedos
-    // prateleira com borda azul e dardo na parede direita
-    g.add(box(0.3, 0.05, 0.9, white, B.x1 - 0.25, 1.9, -3.9));
-    g.add(box(0.32, 0.02, 0.9, S('#2d6fd0'), B.x1 - 0.25, 1.88, -3.9));
-    const dart = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.03, 16), S('#222'));
-    dart.rotation.z = Math.PI / 2; dart.position.set(B.x1 - 0.14, 1.4, -3.9); g.add(dart);
-    label(g, 'EU VEJO UMA\nIGREJA INCLUSIVA', 0.6, 0.8, B.x1 - 0.13, 1.5, -2.2, -Math.PI / 2, { bg: '#d9482b', fg: '#fff', font: 'bold 46px sans-serif' });
-  },
-  apoio(g, f) {
-    const { B } = f;
-    const yellow = S('#f2c21a'), blk = S('#1d1f23'), gray = S('#cfd2d4');
-    g.add(slab(B.x0 + 0.1, B.x0 + 0.12, 0, H, B.z0 + 0.1, B.z1 - 0.1, yellow)); // paredes laterais amarelas
-    g.add(slab(B.x1 - 0.12, B.x1 - 0.1, 0, H, B.z0 + 0.1, B.z1 - 0.1, yellow));
-    g.add(slab(B.x0 + 0.1, B.x1 - 0.1, 0, H, 4.88, 4.9, blk)); // parede do fundo preta (lousa)
-    g.add(slab(B.x0 + 0.1, B.x1 - 0.1, 0, 0.02, B.z0 + 0.1, B.z1 - 0.1, S('#f1f0ea')));
-    g.add(box(0.8, 0.25, 0.2, S('#efe6c8'), B.x0 + 1.4, 2.3, 4.78)); // ar-condicionado
-    g.add(box(1.6, 0.35, 0.8, blk, f.cx, 0.17, 4.5)); // plataforma preta acolchoada
-    g.add(box(0.3, 0.2, 0.3, S('#e8c21a'), f.cx - 0.3, 0.45, 4.5)); // caixa de brinquedos
-    // armários cinza de duas portas na parede direita
-    for (let i = 0; i < 3; i++) g.add(box(0.5, 1.6, 0.8, gray, B.x1 - 0.4, 0.8, 1.9 + i * 0.85));
-    g.add(slab(B.x1 - 0.5, B.x1 - 0.12, 1.9, 1.95, 3.6, 4.85, blk)); // prateleira alta preta
-    [['#2aa86a', 4.1], ['#e8798a', 4.5], ['#f2c21a', 4.75]].forEach(([c, z]) => g.add(box(0.3, 0.3, 0.3, S(c), B.x1 - 0.32, 2.1, z)));
-    // estante de plástico preta com caixas na parede esquerda
-    for (let i = 0; i < 4; i++) g.add(box(0.5, 0.03, 1.4, blk, B.x0 + 0.4, 0.3 + i * 0.5, 2.9));
-    for (const z of [2.3, 3.5]) g.add(box(0.04, 1.8, 0.04, blk, B.x0 + 0.65, 0.9, z));
-    ['#f4f1e6', '#7fb3e8', '#e5d4a8'].forEach((c, i) => g.add(box(0.4, 0.3, 0.5, S(c), B.x0 + 0.4, 0.5 + i * 0.5, 2.9)));
-    g.add(box(0.3, 0.4, 0.3, blk, B.x0 + 0.5, 0.2, 1.7)); // lixeira preta
-    g.add(box(0.4, 0.4, 0.4, white, B.x1 - 0.6, 0.2, 4.2)); // cadeira de plástico branca
+    g.add(box(0.4, 0.1, 0.9, S('#e8c21a'), B.x1 - 0.25, 2.2, 4.2)); // colchonetes no topo do armário
+    g.add(box(0.2, 0.5, 0.2, S('#f08fb8'), B.x1 - 0.2, 2.35, 1.8)); // brinquedo rosa
+    tv(g, B.x0 + 0.14, 1.6, 2.9, Math.PI / 2);
+    // pilha de placas de EVA (verde-água e rosa) no canto
+    for (let i = 0; i < 6; i++) g.add(box(0.6, 0.04, 0.6, S(i % 2 ? '#f08fb8' : '#2fcf9a'), B.x0 + 0.5, 0.05 + i * 0.045, 1.8));
+    // corrente de papel colorido pendurada do teto
+    for (let i = 0; i < 12; i++) g.add(box(0.07, 0.1, 0.03, new THREE.MeshBasicMaterial({ color: [PALETTE.rosa, PALETTE.amarelo, PALETTE.azul, PALETTE.verde, PALETTE.laranja][i % 5] }), B.x0 + 3.5, H - 0.1 - i * 0.12, 3.3));
   },
   generico(g, f) { // banheiro, farol, apoio: modelo simples
     const { B, dir } = f;
