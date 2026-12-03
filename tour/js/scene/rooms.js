@@ -206,6 +206,18 @@ const decorators = {
     g.add(box(0.12, 0.35, 0.12, white, B.x0 + 1.6, 2.2, -3.7));
     tv(g, B.x0 + 0.14, 1.5, -2.8, Math.PI / 2);
     g.add(box(0.35, 0.05, 0.9, white, B.x0 + 0.3, 1.95, -2.8)); // prateleira branca com borda azul
+    g.add(box(0.8, 0.25, 0.2, S('#f1f1ee'), B.x0 + 1.5, 2.3, -4.78)); // ar-condicionado
+    // estante organizadora branca com caixas coloridas e puff preto
+    g.add(box(0.9, 0.55, 0.3, white, B.x1 - 1.1, 0.3, -4.7));
+    ['#d63a2f', '#2d6fd0', '#2fb36a', '#f2d230'].forEach((c, i) => g.add(box(0.2, 0.15, 0.22, S(c), B.x1 - 1.4 + i * 0.22, 0.4, -4.7)));
+    g.add(box(0.45, 0.4, 0.45, S('#232428'), B.x1 - 0.5, 0.2, -3.7)); // puff
+    g.add(box(0.06, 1.2, 0.6, S('#1f6b78'), B.x0 + 0.2, 0.6, -3.5)); // colchonete encostado na parede
+    g.add(box(0.35, 0.4, 0.35, S('#2a4fb0'), B.x0 + 0.95, 0.2, -4.7)); // caixa azul de brinquedos
+    // prateleira com borda azul e dardo na parede direita
+    g.add(box(0.3, 0.05, 0.9, white, B.x1 - 0.25, 1.9, -3.9));
+    g.add(box(0.32, 0.02, 0.9, S('#2d6fd0'), B.x1 - 0.25, 1.88, -3.9));
+    const dart = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.03, 16), S('#222'));
+    dart.rotation.z = Math.PI / 2; dart.position.set(B.x1 - 0.14, 1.4, -3.9); g.add(dart);
     label(g, 'EU VEJO UMA\nIGREJA INCLUSIVA', 0.6, 0.8, B.x1 - 0.13, 1.5, -2.2, -Math.PI / 2, { bg: '#d9482b', fg: '#fff', font: 'bold 46px sans-serif' });
   },
   apoio(g, f) {
