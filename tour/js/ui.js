@@ -47,6 +47,32 @@ export function createUI(root, handlers, canvas) {
   const captionText = h('div', 'caption-text');
   caption.appendChild(captionTitle);
   caption.appendChild(captionText);
+  const photosBtn = h('button', 'btn small photos-btn', 'Ver fotos reais');
+  photosBtn.hidden = true;
+  caption.appendChild(photosBtn);
+  let currentPhotos = null;
+
+  const gallery = h('div', 'gallery');
+  gallery.hidden = true;
+  const galClose = h('button', 'btn small gal-close', 'Fechar');
+  const galStrip = h('div', 'gal-strip');
+  gallery.appendChild(galClose);
+  gallery.appendChild(galStrip);
+  const closeGallery = () => { gallery.hidden = true; galStrip.textContent = ''; };
+  galClose.addEventListener('click', closeGallery);
+  photosBtn.addEventListener('click', () => {
+    if (!currentPhotos) return;
+    galStrip.textContent = '';
+    for (const p of currentPhotos) {
+      const fig = h('figure', 'gal-item ' + (p.kind === 'w' ? 'wide' : 'tall'));
+      const img = doc.createElement('img');
+      img.src = p.src; img.alt = 'Foto real da sala'; img.loading = 'lazy'; img.decoding = 'async';
+      fig.appendChild(img);
+      galStrip.appendChild(fig);
+    }
+    gallery.hidden = false;
+    galStrip.scrollLeft = 0;
+  });
 
   const fatal = h('div', 'fatal');
   fatal.hidden = true;
@@ -56,14 +82,15 @@ export function createUI(root, handlers, canvas) {
   enter.addEventListener('click', () => api.hideIntro());
   guided.addEventListener('click', () => { api.hideIntro(); handlers.onStartTour(); });
 
-  [top, menu, caption, intro, fatal].forEach((el) => root.appendChild(el));
+  [top, menu, caption, gallery, intro, fatal].forEach((el) => root.appendChild(el));
 
   const api = {
-    elements: { intro, caption, captionTitle, captionText, tourButton, roomButtons, fatal },
+    elements: { photosBtn, gallery, intro, caption, captionTitle, captionText, tourButton, roomButtons, fatal },
     showIntro() { intro.hidden = false; },
     hideIntro() { intro.hidden = true; },
     setCaption(title, text) { captionTitle.textContent = title; captionText.textContent = text; caption.hidden = false; },
-    clearCaption() { caption.hidden = true; },
+    clearCaption() { caption.hidden = true; photosBtn.hidden = true; currentPhotos = null; },
+    setPhotos(list) { currentPhotos = list && list.length ? list : null; photosBtn.hidden = !currentPhotos; },
     setTourActive(active) { tourActive = active; tourButton.textContent = active ? 'Parar tour' : 'Tour guiado'; },
     showFatal(message) {
       fatal.textContent = message;

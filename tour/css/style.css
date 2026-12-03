@@ -37,3 +37,14 @@ html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; f
 @media (pointer: coarse) {
   .caption { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 150px); }
 }
+
+.photos-btn { margin-top: 10px; pointer-events: auto; background: #2f5fd0; color: #fff; }
+.gallery { position: absolute; inset: 0; z-index: 5; background: rgba(12,14,20,.96); display: flex; flex-direction: column; padding: max(12px, env(safe-area-inset-top)) 0 max(12px, env(safe-area-inset-bottom)); }
+.gallery[hidden] { display: none; }
+.gal-close { align-self: flex-end; margin: 0 16px 10px; }
+.gal-strip { flex: 1; min-height: 0; display: flex; gap: 12px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; padding: 0 16px; -webkit-overflow-scrolling: touch; }
+.gal-item { margin: 0; flex: 0 0 auto; height: 100%; scroll-snap-align: center; display: flex; align-items: center; }
+.gal-item img { height: 100%; width: auto; max-width: none; border-radius: 12px; display: block; }
+.gal-item.tall img { max-width: calc(100vw - 32px); object-fit: contain; }
+.gal-item.wide { height: 100%; }
+.gal-item.wide img { height: auto; max-height: 100%; width: auto; }

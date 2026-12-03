@@ -8,6 +8,7 @@ import { decorateRooms } from './scene/rooms.js';
 import { buildExterior } from './scene/exterior.js';
 import { createPanoLayer } from './scene/pano.js';
 import { createUI } from './ui.js';
+import { PHOTOS } from './data/photos.js';
 
 const canvas = document.getElementById('view');
 const app = document.getElementById('app');
@@ -113,7 +114,7 @@ function start() {
   actions.stopTour = stopTour;
   walker.onArrive = (id) => {
     const stop = stopFor(id);
-    if (stop) { ui.setCaption(stop.title, stop.text); walker.turnTo(stop.yaw); walker.pitch = -0.12; }
+    if (stop) { ui.setCaption(stop.title, stop.text); ui.setPhotos(PHOTOS[id]); walker.turnTo(stop.yaw); walker.pitch = -0.12; }
     else ui.clearCaption();
     pano.show(id).then((ok) => { if (ok) setVisible(false); });
     if (tourIndex >= 0 && stop && stop.waypointId === TOUR_STOPS[tourIndex].waypointId) {
