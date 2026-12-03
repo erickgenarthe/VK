@@ -127,19 +127,22 @@ const decorators = {
   },
   oficina(g, f) {
     const { B } = f;
-    label(g, 'toda criança é um artista', 2.2, 0.4, B.x0 + 2.8, 1.9, 4.86, Math.PI, { fg: '#4a4a4a', font: '40px sans-serif' });
     const mc = [PALETTE.verde, PALETTE.azul, PALETTE.rosa, PALETTE.laranja];
     if (!mural(g, oficinaMural(5.4, 2.4), 5.4, 2.4, f.cx, 1.4, 4.865, Math.PI)) {
       mc.forEach((c, i) => { const b = blob(c, 0.9, 0.35); b.position.set(B.x0 + 0.8 + i * 1.3, 1.1 + (i % 2) * 0.5, 4.86); b.rotation.y = Math.PI; g.add(b); });
     }
     table(g, B.x0 + 1.5, 3.2, 1.8, 0.7);
     table(g, B.x0 + 1.5, 2.1, 1.8, 0.7);
-    const cc = ['#d63a2f', '#9acd32', '#17a2b8'];
+    const cc = ['#d63a2f', '#b5d334', '#17a2b8'];
     for (let i = 0; i < 6; i++) chair(g, B.x0 + 0.8 + (i % 3) * 0.7, i < 3 ? 3.7 : 1.6, cc[i % 3]);
     cubby(g, B.x1 - 0.4, 1.5, 3.2, 0.4, 1.3, 1.6);
     tv(g, B.x0 + 4.3, 1.7, 4.84, 0);
-    g.add(box(1.1, 0.12, 0.5, S('#3b3f45'), B.x0 + 4.6, 0.85, 4.65)); // bancada com pia
-    g.add(box(1.1, 0.8, 0.45, S('#d9d9d6'), B.x0 + 4.6, 0.4, 4.65));
+    g.add(box(0.9, 0.08, 0.5, S('#4a4744'), B.x0 + 4.6, 0.95, 4.65)); // bancada de granito flutuante
+    g.add(box(0.4, 0.1, 0.3, white, B.x0 + 4.6, 1.04, 4.65)); // cuba
+    g.add(box(0.4, 0.45, 0.4, S('#c8281e'), B.x1 - 0.4, 0.23, 4.5)); // lixeira vermelha
+    g.add(box(0.35, 2.2, 0.35, S('#2a2b2e'), B.x1 - 0.3, 1.1, 2.4)); // coluna de tijolinho preto
+    cubby(g, B.x0 + 1.4, 2.0, 4.72, 1.8, 0.7, 0.35); // nicho de cubículos brancos
+
     poster(g, '#7fd4f0', B.x0 + 3.5, 1.5, 4.84, 0.5, 0.6, Math.PI);
     poster(g, '#f08a3c', B.x0 + 5.1, 1.5, 4.84, 0.6, 0.7, Math.PI);
     poster(g, '#f2d230', B.x1 - 0.14, 1.0, 3.2, 0.7, 0.9, -Math.PI / 2);

@@ -114,14 +114,16 @@ export function oficinaMural(widthM, heightM) {
   const ppm = 280;
   return canvasTexture(Math.round(widthM * ppm), Math.round(heightM * ppm), (ctx, w, h) => {
     const rand = rng(21);
-    ctx.fillStyle = '#c9c9c6'; ctx.fillRect(0, 0, w, h);
-    const cols = [PALETTE.verde, '#17b5a6', PALETTE.laranja, PALETTE.rosa, PALETTE.azul, PALETTE.roxo, PALETTE.amarelo];
-    for (let i = 0; i < 9; i++) squiggle(ctx, rand() * w * 0.6, h * (0.15 + rand() * 0.7), w * (0.25 + rand() * 0.3), 22 + rand() * 24, cols[i % cols.length], 10 + rand() * 6, rand);
-    // arcos
-    ctx.lineWidth = 14; ctx.lineCap = 'round';
-    for (const [cx, c] of [[w * 0.72, PALETTE.azul], [w * 0.2, PALETTE.rosa]]) {
-      ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(cx, h * 0.8, h * 0.22, Math.PI, 0); ctx.stroke();
+    ctx.fillStyle = '#c9c7c2'; ctx.fillRect(0, 0, w, h);
+    const cols = ['#f08a6a', '#3cc6b0', '#2fa66a', '#f2a56a', '#4aa6d8', '#e88a8a', '#8b5ab0'];
+    for (let i = 0; i < 8; i++) squiggle(ctx, rand() * w * 0.6, h * (0.15 + rand() * 0.7), w * (0.25 + rand() * 0.3), 30 + rand() * 30, cols[i % cols.length], 26 + rand() * 12, rand);
+    // arcos grossos: azul-marinho e azul
+    ctx.lineWidth = 30; ctx.lineCap = 'round';
+    for (const [cx, c] of [[w * 0.72, '#2a3fa0'], [w * 0.2, '#2f6fd0']]) {
+      ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(cx, h * 0.85, h * 0.25, Math.PI, 0); ctx.stroke();
     }
+    ctx.fillStyle = '#6a6a68'; ctx.font = `${Math.round(h * 0.05)}px sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText('toda criança é um', w * 0.5, h * 0.32); ctx.font = `bold ${Math.round(h * 0.07)}px sans-serif`; ctx.fillText('ARTISTA', w * 0.5, h * 0.39);
   });
 }
 
