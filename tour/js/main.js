@@ -114,7 +114,7 @@ function start() {
   actions.stopTour = stopTour;
   walker.onArrive = (id) => {
     const stop = stopFor(id);
-    if (stop) { ui.setCaption(stop.title, stop.text); ui.setPhotos(PHOTOS[id]); walker.turnTo(stop.yaw); walker.pitch = -0.12; }
+    if (stop) { ui.setCaption(stop.title, stop.text); ui.setPhotos(PHOTOS[id]); walker.turnTo(stop.yaw, -0.12); }
     else ui.clearCaption();
     pano.show(id).then((ok) => { if (ok) setVisible(false); });
     if (tourIndex >= 0 && stop && stop.waypointId === TOUR_STOPS[tourIndex].waypointId) {
@@ -136,15 +136,22 @@ function start() {
 
   // --- laço de animação ---
   let last = performance.now();
+  let eyeY = null;
+  const reduceMotion = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   function frame(now) {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     input.update(dt);
     walker.update(dt);
     const p = walker.position;
-    camera.position.set(p.x, groundHeight(p) + walker.eyeHeight, p.z);
+    const b = reduceMotion ? { y: 0, side: 0, roll: 0 } : walker.bob();
+    // altura suavizada: na rampa o corpo sobe aos poucos, sem degrau
+    const gh = groundHeight(p);
+    eyeY = eyeY === null ? gh : eyeY + (gh - eyeY) * (1 - Math.exp(-dt * 12));
+    camera.position.set(p.x - Math.sin(walker.yaw) * b.side, eyeY + walker.eyeHeight + b.y, p.z + Math.cos(walker.yaw) * b.side);
     camera.rotation.y = -walker.yaw - Math.PI / 2;
     camera.rotation.x = walker.pitch;
+    camera.rotation.z = b.roll;
     const t = now / 1000;
     ringMat.opacity = 0.55 + 0.3 * Math.sin(t * 3);
     for (const m of markers.children) {

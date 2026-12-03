@@ -53,3 +53,31 @@ test('pickWaypointAt: null no céu, id sobre o marcador', () => {
   cam.lookAt(a.x, 8, a.z + 0.001); cam.updateMatrixWorld(true);
   assert.equal(pickWaypointAt({ x: 0, y: 0 }, cam, WAYPOINTS), null);
 });
+test('caminhada do tour inteiro fica sempre em área caminhável e acelera/freia suavemente', async () => {
+  const { TOUR_STOPS } = await import('../js/tourScript.js');
+  const w = new Walker(); w.position = { x: wp('tenda').x, z: wp('tenda').z };
+  let maxV = 0, maxJump = 0;
+  for (const st of TOUR_STOPS.slice(1)) {
+    w.goTo(st.waypointId);
+    for (let i = 0; i < 20000 && w.isAnimating(); i++) {
+      const prev = { ...w.position };
+      w.update(1 / 30);
+      assert.ok(isWalkable(w.position), `fora da área em ${JSON.stringify(w.position)} indo para ${st.waypointId}`);
+      maxJump = Math.max(maxJump, Math.hypot(w.position.x - prev.x, w.position.z - prev.z));
+      maxV = Math.max(maxV, w.speed);
+    }
+    assert.ok(!w.isAnimating());
+  }
+  assert.ok(maxV < 1.8 && maxJump < 1.8 / 30 + 1e-6, `vel ${maxV} salto ${maxJump}`);
+});
+test('caminhada livre acelera e para devagar (inércia)', () => {
+  const w = new Walker(); w.position = { x: 10, z: 0 }; w.yaw = 0;
+  w.setInput(1, 0); w.update(1 / 30);
+  const v1 = w.speed;
+  for (let i = 0; i < 60; i++) w.update(1 / 30);
+  assert.ok(v1 < w.speed && w.speed > 1.2);
+  w.setInput(0, 0); const x = w.position.x; w.update(1 / 30);
+  assert.ok(w.position.x > x); // ainda desliza um pouco ao soltar
+  for (let i = 0; i < 60; i++) w.update(1 / 30);
+  assert.ok(w.speed < 0.05);
+});

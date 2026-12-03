@@ -3,10 +3,58 @@ import * as THREE from 'three';
 import { WAYPOINTS } from './data/plan.js';
 import { moveWithCollision, findPath, nearestWaypoint, groundHeight } from './nav.js';
 
-const WALK_SPEED = 2.0;   // m/s
-const TOUR_SPEED = 3.2;   // m/s ao usar goTo
+const WALK_SPEED = 1.5;   // m/s, passo de caminhada livre
+const TOUR_SPEED = 1.6;   // m/s, caminhada do tour guiado (passo de adulto tranquilo)
+const ACCEL = 1.1, DECEL = 0.9; // m/s² ao arrancar e ao parar
+const STRIDE = 0.68;      // m por passo (para o balanço da cabeça)
 const PITCH_LIMIT = 1.2;
 const byId = new Map(WAYPOINTS.map((w) => [w.id, w]));
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+
+// Arredonda as quinas da rota com curvas suaves e devolve pontos a cada ~5 cm com o comprimento acumulado.
+export function smoothRoute(pts, radius = 0.7) {
+  const raw = [pts[0]];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const a = pts[i - 1], b = pts[i], c = pts[i + 1];
+    const la = Math.hypot(b.x - a.x, b.z - a.z), lc = Math.hypot(c.x - b.x, c.z - b.z);
+    if (la < 1e-6 || lc < 1e-6) continue;
+    const turn = Math.abs(wrap(Math.atan2(c.z - b.z, c.x - b.x) - Math.atan2(b.z - a.z, b.x - a.x)));
+    if (turn < 0.02) { raw.push(b); continue; }
+    const r = Math.min(radius, 0.45 * la, 0.45 * lc);
+    const p1 = { x: b.x + ((a.x - b.x) / la) * r, z: b.z + ((a.z - b.z) / la) * r };
+    const p2 = { x: b.x + ((c.x - b.x) / lc) * r, z: b.z + ((c.z - b.z) / lc) * r };
+    for (let k = 0; k <= 10; k++) { // Bézier quadrática p1 → b → p2
+      const t = k / 10, u = 1 - t;
+      raw.push({ x: u * u * p1.x + 2 * u * t * b.x + t * t * p2.x, z: u * u * p1.z + 2 * u * t * b.z + t * t * p2.z });
+    }
+  }
+  raw.push(pts[pts.length - 1]);
+  const out = [{ ...raw[0], s: 0 }];
+  for (let i = 1; i < raw.length; i++) {
+    const prev = out[out.length - 1], q = raw[i];
+    const d = Math.hypot(q.x - prev.x, q.z - prev.z);
+    if (d < 1e-6) continue;
+    const n = Math.max(1, Math.ceil(d / 0.05));
+    for (let k = 1; k <= n; k++) {
+      out.push({ x: prev.x + ((q.x - prev.x) * k) / n, z: prev.z + ((q.z - prev.z) * k) / n, s: prev.s + (d * k) / n });
+    }
+  }
+  return out;
+}
+
+function sampleAt(path, s) {
+  if (s <= 0) return path[0];
+  const last = path[path.length - 1];
+  if (s >= last.s) return last;
+  let lo = 0, hi = path.length - 1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (path[mid].s <= s) lo = mid; else hi = mid; }
+  const a = path[lo], b = path[hi], t = (s - a.s) / (b.s - a.s || 1);
+  return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, s };
+}
+const headingAt = (path, s, ahead = 0.3) => {
+  const a = sampleAt(path, s), b = sampleAt(path, s + ahead);
+  return Math.atan2(b.z - a.z, b.x - a.x);
+};
 
 export class Walker {
   constructor() {
@@ -15,9 +63,16 @@ export class Walker {
     this.pitch = 0;
     this.eyeHeight = 1.55;
     this.onArrive = null;
-    this._route = null; // { points: Vec2[], index: number, id: string }
+    this.speed = 0;        // m/s atual (para o balanço da cabeça)
+    this.stepPhase = 0;
+    this._route = null;    // { path, s, v, id }
     this._yawTarget = null;
+    this._yawVel = 0;
+    this._pitchTarget = null;
+    this._vel = { x: 0, z: 0 };
+    this._input = { f: 0, r: 0 };
   }
+  /** Move na hora (sem inércia); usado em testes e por quem quiser um passo direto. */
   step(moveForward, moveRight, dt) {
     const f = { x: Math.cos(this.yaw), z: Math.sin(this.yaw) };
     const r = { x: -Math.sin(this.yaw), z: Math.cos(this.yaw) };
@@ -29,50 +84,100 @@ export class Walker {
       z: (f.z * moveForward + r.z * moveRight) * k,
     });
   }
+  /** Entrada de caminhada livre (−1..1); a velocidade acelera e freia suavemente em update(). */
+  setInput(moveForward, moveRight) { this._input = { f: moveForward, r: moveRight }; }
   look(dYaw, dPitch) {
     this.yaw += dYaw;
     this.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, this.pitch + dPitch));
-    this._yawTarget = null;
+    this._yawTarget = null; this._yawVel = 0; this._pitchTarget = null;
   }
-  /** Gira suavemente até yaw (usado pelo tour). */
-  turnTo(yaw) { this._yawTarget = yaw; }
+  /** Gira suavemente (com aceleração e freio) até yaw e, opcionalmente, inclina até pitch. */
+  turnTo(yaw, pitch = null) { this._yawTarget = yaw; if (pitch !== null) this._pitchTarget = pitch; }
   goTo(waypointId) {
     if (!byId.has(waypointId)) return;
     const ids = findPath(nearestWaypoint(this.position), waypointId);
     if (!ids.length) return;
-    this._route = { points: ids.map((i) => ({ x: byId.get(i).x, z: byId.get(i).z })), index: 0, id: waypointId };
+    const pts = [{ ...this.position }, ...ids.map((i) => ({ x: byId.get(i).x, z: byId.get(i).z }))];
+    const keep = [pts[0]];
+    for (const q of pts.slice(1)) if (Math.hypot(q.x - keep[keep.length - 1].x, q.z - keep[keep.length - 1].z) > 0.05) keep.push(q);
+    if (keep.length < 2) keep.push({ ...pts[pts.length - 1] });
+    const v0 = this._route ? this._route.v : Math.hypot(this._vel.x, this._vel.z);
+    this._route = { path: smoothRoute(keep), s: 0, v: v0, id: waypointId };
+    this._yawTarget = null;
+    this._pitchTarget = -0.04; // durante a caminhada olha um pouco para a frente e para baixo
   }
   isAnimating() { return this._route !== null; }
-  cancel() { this._route = null; }
-  update(dt) {
-    if (this._yawTarget !== null) {
-      let d = this._yawTarget - this.yaw;
-      d = Math.atan2(Math.sin(d), Math.cos(d));
-      if (Math.abs(d) < 0.01) { this.yaw = this._yawTarget; this._yawTarget = null; }
-      else this.yaw += d * Math.min(1, dt * 4);
-    }
+  cancel() {
     const rt = this._route;
-    if (!rt) return;
-    let budget = TOUR_SPEED * dt;
-    while (budget > 0 && rt.index < rt.points.length) {
-      const t = rt.points[rt.index];
-      const dx = t.x - this.position.x, dz = t.z - this.position.z;
-      const d = Math.hypot(dx, dz);
-      if (d <= budget) { this.position = { x: t.x, z: t.z }; budget -= d; rt.index++; }
+    if (rt) { const h = headingAt(rt.path, rt.s); this._vel = { x: Math.cos(h) * rt.v, z: Math.sin(h) * rt.v }; }
+    this._route = null;
+  }
+  _springYaw(target, omega, dt) {
+    const d = wrap(target - this.yaw);
+    this._yawVel += (omega * omega * d - 2 * omega * this._yawVel) * dt;
+    this.yaw += this._yawVel * dt;
+    return Math.abs(d) < 0.003 && Math.abs(this._yawVel) < 0.01;
+  }
+  update(dt) {
+    if (dt <= 0) return;
+    const before = { ...this.position };
+    const rt = this._route;
+    if (rt) {
+      const L = rt.path[rt.path.length - 1].s;
+      const rem = L - rt.s;
+      // desacelera em curvas fechadas e ao se aproximar do destino
+      const bend = Math.abs(wrap(headingAt(rt.path, rt.s + 0.8, 0.3) - headingAt(rt.path, rt.s, 0.3)));
+      const vMax = TOUR_SPEED * (1 - 0.45 * Math.min(1, bend / (Math.PI / 2)));
+      const vTarget = Math.min(vMax, Math.sqrt(2 * DECEL * Math.max(0, rem)) + 0.06);
+      rt.v += Math.max(-DECEL * 1.6 * dt, Math.min(ACCEL * dt, vTarget - rt.v));
+      rt.s = Math.min(L, rt.s + rt.v * dt);
+      const p = sampleAt(rt.path, rt.s);
+      this.position = { x: p.x, z: p.z };
+      // olha para um ponto um pouco à frente no caminho, como uma pessoa andando
+      if (L - rt.s > 0.25) this._springYaw(headingAt(rt.path, rt.s, Math.min(1.6, L - rt.s)), 3.2, dt);
+      if (rt.s >= L - 1e-4) {
+        const id = rt.id;
+        this._route = null; this._vel = { x: 0, z: 0 };
+        this.speed = 0;
+        if (this.onArrive) this.onArrive(id);
+      }
+    } else {
+      const { f: mf, r: mr } = this._input;
+      const fw = { x: Math.cos(this.yaw), z: Math.sin(this.yaw) };
+      const rv = { x: -Math.sin(this.yaw), z: Math.cos(this.yaw) };
+      const len = Math.hypot(mf, mr);
+      const k = len > 1e-6 ? WALK_SPEED / Math.max(1, len) : 0;
+      const want = { x: (fw.x * mf + rv.x * mr) * k, z: (fw.z * mf + rv.z * mr) * k };
+      const a = 1 - Math.exp(-dt * (len > 1e-6 ? 6 : 8));
+      this._vel.x += (want.x - this._vel.x) * a;
+      this._vel.z += (want.z - this._vel.z) * a;
+      if (Math.hypot(this._vel.x, this._vel.z) < 0.01) this._vel = { x: 0, z: 0 };
       else {
-        this.position = { x: this.position.x + (dx / d) * budget, z: this.position.z + (dz / d) * budget };
-        // vira suavemente na direção do movimento
-        const want = Math.atan2(dz, dx);
-        let dy = want - this.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-        this.yaw += dy * Math.min(1, dt * 3);
-        budget = 0;
+        this.position = moveWithCollision(this.position, { x: this._vel.x * dt, z: this._vel.z * dt });
+        // bateu na parede: perde a velocidade naquela direção
+        this._vel = { x: (this.position.x - before.x) / dt, z: (this.position.z - before.z) / dt };
+      }
+      if (this._yawTarget !== null && this._springYaw(this._yawTarget, 2.6, dt)) {
+        this.yaw = this._yawTarget; this._yawTarget = null; this._yawVel = 0;
       }
     }
-    if (rt.index >= rt.points.length) {
-      const id = rt.id;
-      this._route = null;
-      if (this.onArrive) this.onArrive(id);
+    if (this._pitchTarget !== null) {
+      this.pitch += (this._pitchTarget - this.pitch) * (1 - Math.exp(-dt * 2.5));
+      if (Math.abs(this._pitchTarget - this.pitch) < 0.001) this._pitchTarget = null;
     }
+    const moved = Math.hypot(this.position.x - before.x, this.position.z - before.z);
+    this.speed += (moved / dt - this.speed) * (1 - Math.exp(-dt * 10));
+    this.stepPhase += (moved / STRIDE) * Math.PI;
+  }
+  /** Balanço natural da cabeça ao andar: sobe e desce a cada passo e oscila de lado a cada passada. */
+  bob() {
+    const amp = Math.min(1, this.speed / 1.3);
+    const ph = this.stepPhase;
+    return {
+      y: amp * 0.022 * (Math.abs(Math.sin(ph)) - 0.64),
+      side: amp * 0.012 * Math.sin(ph),
+      roll: amp * 0.005 * Math.sin(ph),
+    };
   }
 }
 
@@ -174,7 +279,8 @@ export function attachInput(el, walker, opts) {
       if (keys.has('a')) r -= 1;
       if (keys.has('arrowleft')) walker.look(-1.6 * dt, 0);
       if (keys.has('arrowright')) walker.look(1.6 * dt, 0);
-      if (f || r) { walker.cancel(); walker.step(f, r, dt); opts.onUserMove?.(); }
+      walker.setInput(f, r);
+      if (f || r) { walker.cancel(); opts.onUserMove?.(); }
     },
     dispose() {
       el.removeEventListener('pointerdown', onDown);
