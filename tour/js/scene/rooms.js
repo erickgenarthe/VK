@@ -160,6 +160,57 @@ const decorators = {
     for (let i = 0; i < 7; i++) { const b = blob(PALETTE.azul, 0.7, 0.5); b.position.set(B.x1 - 0.12, 0.5 + (i % 2) * 0.15, 1.6 + i * 0.45); b.rotation.y = -Math.PI / 2; g.add(b); } // onda azul na parede
     garland(g, B.x0 + 0.3, B.x1 - 0.3, 2.4);
   },
+  banheiro(g, f) {
+    const { B } = f;
+    const granite = S('#5d5650'), glass = S('#bfe0cf'), tile = S('#f1f0ea');
+    g.add(slab(B.x0 + 0.1, B.x1 - 0.1, 0, H, -4.9, -4.88, tile)); // azulejo branco no fundo
+    g.add(slab(B.x0 + 0.1, B.x1 - 0.1, 0.9, 2.3, -4.88, -4.86, S('#cdd6da'))); // espelho
+    g.add(box(B.x1 - B.x0 - 0.4, 0.06, 0.55, granite, f.cx, 0.82, -4.6)); // bancada de granito
+    g.add(box(B.x1 - B.x0 - 0.4, 0.3, 0.05, granite, f.cx, 0.98, -4.86));
+    for (let i = 0; i < 3; i++) {
+      const x = B.x0 + 0.65 + i * 0.95;
+      g.add(box(0.5, 0.14, 0.38, white, x, 0.92, -4.6)); // cuba retangular
+      g.add(box(0.04, 0.22, 0.04, S('#c9ced2'), x, 1.05, -4.82)); // torneira
+    }
+    g.add(box(0.2, 0.28, 0.12, S('#222'), B.x1 - 0.3, 1.5, -4.82)); // saboneteira / toalheiro
+    // boxes: divisórias de granito e portas de vidro fosco verde na parede lateral
+    for (let i = 0; i < 2; i++) {
+      const z = -2.2 - i * 0.9;
+      g.add(box(0.05, 1.9, 0.12, granite, B.x1 - 0.1, 0.95, z + 0.45));
+      g.add(box(0.03, 1.8, 0.7, glass, B.x1 - 0.1, 0.95, z));
+    }
+    label(g, '♿', 0.3, 0.3, B.x1 - 0.12, 1.5, -2.2, -Math.PI / 2, { bg: '#1f5fbf', fg: '#fff', font: 'bold 60px sans-serif' });
+    g.add(slab(B.x0 + 0.1, B.x1 - 0.1, 0.0, 0.025, B.z0 + 0.1, B.z1 - 0.1, S('#efeee6')));
+    g.add(box(0.35, 0.5, 0.35, S('#2b2b2e'), B.x0 + 0.5, 0.25, -3.2)); // lixeira
+  },
+  farol(g, f) {
+    const { B } = f;
+    const gray = S('#8f969c');
+    g.add(slab(B.x0 + 0.1, B.x1 - 0.1, 0, H, -4.9, -4.88, gray));
+    g.add(slab(B.x1 - 0.12, B.x1 - 0.1, 0, H, B.z0 + 0.1, B.z1 - 0.1, gray));
+    g.add(slab(B.x0 + 0.1, B.x0 + 0.12, 0, H, B.z0 + 0.1, B.z1 - 0.1, gray));
+    const tiles = ['#d63a2f', '#f2d230', '#2d6fd0', '#2fb36a', '#3a8de0', '#d63a2f'];
+    tiles.forEach((c, i) => {
+      const cx = B.x0 + 0.6 + (i % 3) * 0.55, cz = -4.6 + Math.floor(i / 3) * 0.55;
+      g.add(slab(cx - 0.27, cx + 0.27, 0.0, 0.03, cz - 0.27, cz + 0.27, S(c)));
+    }); // tapete de EVA em quebra-cabeça
+    g.add(box(0.7, 0.2, 0.28, S('#e8a640'), B.x0 + 0.5, 0.15, -4.4)); // almofadas estampadas
+    g.add(box(0.7, 0.2, 0.28, S('#2d6fd0'), B.x0 + 0.5, 0.15, -4.1));
+    g.add(box(0.03, 0.6, 0.03, black, B.x0 + 1.6, 2.5, -3.7)); // pendente em peças de quebra-cabeça
+    g.add(box(0.12, 0.35, 0.12, white, B.x0 + 1.6, 2.2, -3.7));
+    tv(g, B.x0 + 0.14, 1.5, -2.8, Math.PI / 2);
+    g.add(box(0.35, 0.05, 0.9, white, B.x0 + 0.3, 1.95, -2.8)); // prateleira branca com borda azul
+    label(g, 'EU VEJO UMA\nIGREJA INCLUSIVA', 0.6, 0.8, B.x1 - 0.13, 1.5, -2.2, -Math.PI / 2, { bg: '#d9482b', fg: '#fff', font: 'bold 46px sans-serif' });
+  },
+  apoio(g, f) {
+    const { B } = f;
+    tv(g, B.x0 + 0.9, 1.5, 4.84, 0);
+    g.add(box(1.4, 0.5, 0.35, white, B.x0 + 1.9, 2.25, 4.7)); // armários suspensos
+    g.add(box(0.5, 1.9, 0.5, white, B.x1 - 0.4, 0.95, 4.65));
+    table(g, B.x1 - 1.2, 4.2, 1.6, 0.55);
+    for (let i = 0; i < 3; i++) chair(g, B.x1 - 1.7 + i * 0.5, 3.75, '#e89aa8');
+    g.add(slab(B.x0 + 0.1, B.x1 - 0.1, 0, 0.02, B.z0 + 0.1, B.z1 - 0.1, S('#e4ded2')));
+  },
   generico(g, f) { // banheiro, farol, apoio: modelo simples
     const { B, dir } = f;
     g.add(slab(B.x0 + 0.3, B.x1 - 0.3, 0, 0.02, B.z0 + 0.5, B.z1 - 0.5, S('#cfd8e0')));

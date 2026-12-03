@@ -42,10 +42,10 @@ export const ROOMS = [
     'Aqui as crianças vivem o momento do culto: música, histórias e brincadeiras num palco só delas.'),
   room('ninho', 'Ninho', 'left', 8.4, 14, PALETTE.ninho, '0 a 1 ano',
     'O Ninho acolhe os bebês com berços, cercadinho e muito cuidado. "Antes mesmo de formá-lo no ventre, eu o escolhi."'),
-  room('banheiro', 'Banheiro', 'left', 14, 17.2, PALETTE.neutro, null,
-    'Banheiro do Kids, perto das salas para facilitar o dia a dia das crianças.', false),
-  room('farol', 'Farol', 'left', 17.2, 20, PALETTE.neutro, null,
-    'Mais um espaço do Videira Kids para as crianças.', false),
+  room('banheiro', 'Banheiro', 'left', 14, 17.2, '#1f5fbf', null,
+    'Banheiro do Kids: pias baixinhas, boxes com porta de vidro e tudo perto das salas.'),
+  room('farol', 'Farol', 'left', 17.2, 20, '#d9482b', null,
+    'O Farol é um cantinho calmo e inclusivo: tapete macio e luz suave. "Eu vejo uma igreja inclusiva."'),
   room('oficina', 'Estação Oficina', 'right', 0, 5.7, PALETTE.oficina, null,
     'Na Oficina, cada criança é um artista: mesas, cores e muita criatividade.'),
   room('brincar', 'Estação Brincar', 'right', 5.7, 11.4, PALETTE.brincar, null,
@@ -53,7 +53,7 @@ export const ROOMS = [
   room('arca', 'Arca', 'right', 11.4, 17.2, PALETTE.arca, '2 a 3 anos',
     'A Arca é o espaço dos pequenos de 2 a 3 anos: tatame macio, brinquedos e atividades.'),
   room('apoio', 'Sala de apoio', 'right', 17.2, 20, PALETTE.neutro, null,
-    'Espaço de apoio para a equipe que cuida das crianças.', false),
+    'Espaço de apoio para a equipe que cuida das crianças.'),
 ];
 
 export const OUTDOOR = {

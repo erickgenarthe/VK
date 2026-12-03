@@ -40,6 +40,6 @@ test('waypoints: vizinhos existem e relação é simétrica', () => {
 test('toda sala tem waypoint com roomId', () => {
   for (const r of ROOMS) assert.ok(WAYPOINTS.some((w) => w.roomId === r.id && w.id === r.id), r.id);
 });
-test('known=false são banheiro, farol e apoio', () => {
-  assert.deepEqual(ROOMS.filter((r) => !r.known).map((r) => r.id).sort(), ['apoio', 'banheiro', 'farol']);
+test('todas as salas agora têm referência fotográfica (known=true)', () => {
+  assert.deepEqual(ROOMS.filter((r) => !r.known).map((r) => r.id), []);
 });
