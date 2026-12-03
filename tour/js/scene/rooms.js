@@ -176,12 +176,16 @@ const decorators = {
     // boxes: divisórias de granito e portas de vidro fosco verde na parede lateral
     // corredorzinho de entrada: paredes laterais fecham o trecho até a porta interna
     const wallM = S('#eeede8');
-    g.add(slab(B.x0 + 0.1, 15.0, 0, H, -3.1, -1.1, wallM));
-    g.add(slab(16.2, B.x1 - 0.1, 0, H, -3.1, -1.1, wallM));
-    g.add(slab(15.0, 16.2, 0, 0.03, -3.12, -3.0, S('#9a9388'))); // soleira de granito
-    g.add(box(0.05, 2.1, 0.9, glass, 15.0, 1.05, -3.1)); // porta interna aberta
+    g.add(slab(B.x0 + 0.1, 15.1, 0, H, -3.3, -1.1, wallM));
+    g.add(slab(16.1, B.x1 - 0.1, 0, H, -3.3, -1.1, wallM));
+    g.add(slab(15.1, 16.1, 0, 0.03, -3.32, -3.2, S('#9a9388'))); // soleira de granito da porta interna
+    g.add(slab(15.1, 16.1, 0, 0.03, -1.3, -1.1, S('#9a9388'))); // soleira de granito na entrada do corredorzinho
+    g.add(slab(15.55, 15.65, 0, 0, -3.3, -3.3, wallM));
+    g.add(box(0.05, 2.1, 0.9, glass, 15.1, 1.05, -3.3)); // porta interna aberta
+    g.add(slab(15.45, 15.75, H - 0.02, H, -2.3, -2.0, new THREE.MeshBasicMaterial({ color: '#ffffff' }))); // luminária quadrada
+    g.add(box(0.02, 0.12, 0.08, white, 15.14, 1.2, -1.6)); // interruptor
     for (let i = 0; i < 2; i++) {
-      const z = -3.7 - i * 0.7;
+      const z = -3.8 - i * 0.7;
       g.add(box(0.05, 1.9, 0.12, granite, B.x1 - 0.1, 0.95, z + 0.35));
       g.add(box(0.03, 1.8, 0.7, glass, B.x1 - 0.1, 0.95, z));
     }
@@ -193,8 +197,12 @@ const decorators = {
     const { B } = f;
     const gray = S('#8f969c');
     g.add(slab(B.x0 + 0.1, B.x1 - 0.1, 0, H, -4.9, -4.88, gray));
-    g.add(slab(B.x1 - 0.12, B.x1 - 0.1, 0, H, B.z0 + 0.1, B.z1 - 0.1, gray));
-    g.add(slab(B.x0 + 0.1, B.x0 + 0.12, 0, H, B.z0 + 0.1, B.z1 - 0.1, gray));
+    g.add(slab(B.x1 - 0.12, B.x1 - 0.1, 0, H, B.z0 + 0.1, -3.0, gray)); // cantinho calmo: paredes cinza só no fundo
+    g.add(slab(B.x0 + 0.1, B.x0 + 0.12, 0, H, B.z0 + 0.1, -3.0, gray));
+    // parte da frente branca, com mesinhas baixas, cadeirinhas rosa e armários suspensos
+    table(g, B.x1 - 0.6, -2.3, 0.6, 1.4);
+    for (let i = 0; i < 3; i++) chair(g, B.x1 - 1.1, -2.8 + i * 0.5, '#e89aa8');
+    g.add(box(0.35, 0.6, 1.6, white, B.x1 - 0.25, 2.1, -2.3));
     const tiles = ['#d63a2f', '#f2d230', '#2d6fd0', '#2fb36a', '#3a8de0', '#d63a2f'];
     tiles.forEach((c, i) => {
       const cx = B.x0 + 0.6 + (i % 3) * 0.55, cz = -4.6 + Math.floor(i / 3) * 0.55;
