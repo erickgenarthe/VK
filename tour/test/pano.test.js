@@ -30,3 +30,16 @@ test('show devolve true com textura e hide remove a esfera', async () => {
   assert.equal(scene.children.length, 0);
   undo();
 });
+test('esmaece: aparece, avisa quando cobre a tela e some ao voltar a andar', async () => {
+  const undo = withPano();
+  const scene = new THREE.Scene();
+  const layer = createPanoLayer(scene, { loadTexture: okTex, fadeIn: 0.5, fadeOut: 0.2 });
+  let opaque = false;
+  assert.equal(await layer.show('arca', 2.15, () => { opaque = true; }), true);
+  assert.equal(scene.children[0].position.y, 2.15);
+  layer.update(0.25); assert.ok(!opaque);
+  layer.update(0.3); assert.ok(opaque && layer.isShowing());
+  layer.fade(); layer.update(0.1); assert.equal(scene.children.length, 1);
+  layer.update(0.2); assert.equal(scene.children.length, 0);
+  undo();
+});

@@ -89,7 +89,7 @@ const points = [
 ];
 // Ponto de parada dentro da sala: logo depois da porta, de frente para o fundo da sala.
 const roomPoints = ROOMS.map((r) =>
-  wp(r.id, r.door.x, r.side === 'left' ? -1.9 : 1.9, 'room', r.id, ['c-' + r.id]));
+  wp(r.id, r.door.x, r.side === 'left' ? -2.5 : 2.5, 'room', r.id, ['c-' + r.id]));
 
 export const WAYPOINTS = [...points, ...roomPoints];
 const byId = new Map(WAYPOINTS.map((w) => [w.id, w]));

@@ -9,15 +9,18 @@ import { buildExterior } from './scene/exterior.js';
 import { createPanoLayer } from './scene/pano.js';
 import { createUI } from './ui.js';
 import { PHOTOS } from './data/photos.js';
+import { PANOS } from './data/panos.js';
+
+for (const w of WAYPOINTS) if (PANOS[w.id]) w.pano = PANOS[w.id];
 
 const canvas = document.getElementById('view');
 const app = document.getElementById('app');
 // as ações reais são ligadas dentro de start(), depois que a cena existe
-const actions = { startTour() {}, stopTour() {} };
+const actions = { startTour() {}, stopTour() {}, leavePano() {} };
 const ui = createUI(app, {
   onStartTour: () => actions.startTour(),
   onStopTour: () => actions.stopTour(),
-  onGoTo: (id) => { actions.stopTour(); walker.goTo(id); },
+  onGoTo: (id) => { actions.stopTour(); actions.leavePano(); walker.goTo(id); },
 }, canvas);
 
 function hasWebGL() {
@@ -96,6 +99,8 @@ function start() {
   function goStop(i) {
     tourIndex = i;
     ui.clearCaption();
+    leavePano();
+    pano.preload(TOUR_STOPS[i].waypointId);
     walker.goTo(TOUR_STOPS[i].waypointId);
   }
   function startTour() {
@@ -116,7 +121,7 @@ function start() {
     const stop = stopFor(id);
     if (stop) { ui.setCaption(stop.title, stop.text); ui.setPhotos(PHOTOS[id]); walker.turnTo(stop.yaw, -0.12); }
     else ui.clearCaption();
-    pano.show(id).then((ok) => { if (ok) setVisible(false); });
+    pano.show(id, groundHeight(walker.position) + walker.eyeHeight, () => setVisible(false));
     if (tourIndex >= 0 && stop && stop.waypointId === TOUR_STOPS[tourIndex].waypointId) {
       tourTimer = setTimeout(() => {
         if (tourIndex < 0) return;
@@ -126,7 +131,8 @@ function start() {
     }
   };
   function setVisible(v) { building.visible = v; exterior.visible = v; markers.visible = v; }
-  function leavePano() { pano.hide(); setVisible(true); }
+  function leavePano() { setVisible(true); pano.fade(); }
+  actions.leavePano = leavePano;
 
   const input = attachInput(canvas, walker, {
     camera,
@@ -143,6 +149,7 @@ function start() {
     last = now;
     input.update(dt);
     walker.update(dt);
+    pano.update(dt);
     const p = walker.position;
     const b = reduceMotion ? { y: 0, side: 0, roll: 0 } : walker.bob();
     // altura suavizada: na rampa o corpo sobe aos poucos, sem degrau
