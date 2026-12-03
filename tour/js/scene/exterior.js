@@ -87,10 +87,10 @@ function tree() {
   const g = new THREE.Group();
   g.name = 'arvore';
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.65, 4, 8), new THREE.MeshLambertMaterial({ color: '#4a3a2c' }));
-  trunk.position.set(-17, 2, -9);
+  trunk.position.set(-12, 2, 10);
   g.add(trunk);
   const crown = new THREE.Mesh(new THREE.SphereGeometry(4.5, 10, 8), new THREE.MeshLambertMaterial({ color: '#2f5c33' }));
-  crown.position.set(-17, 6.2, -9);
+  crown.position.set(-12, 6.2, 10);
   g.add(crown);
   return g;
 }
