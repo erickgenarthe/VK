@@ -132,12 +132,23 @@ const decorators = {
   },
   brincar(g, f) {
     const { B } = f;
-    tv(g, B.x0 + 2.8, 1.7, 4.84, 0);
-    cubby(g, B.x1 - 0.4, 1.5, 3.4, 0.4, 1.2, 1.6, '#ece6d8');
-    cubby(g, B.x0 + 0.4, 1.2, 4.2, 0.4, 1.0, 1.2, '#f2f0ea');
-    g.add(slab(B.x0 + 0.1, B.x0 + 0.2, 0, H, 1.2, 2.2, S(PALETTE.brincar))); // faixa roxa da porta
-    for (let i = 0; i < 4; i++) g.add(box(0.95, 0.9, 0.35, S('#f7f7f5'), B.x0 + 0.9 + i * 1.0, 2.0, 4.7)); // armários altos brancos
-    garland(g, B.x0 + 0.3, B.x1 - 0.3, 2.7);
+    const pink = '#e89aa8';
+    g.add(slab(B.x0 + 0.1, B.x1 - 0.1, 0, 0.02, B.z0 + 0.1, B.z1 - 0.1, S('#e9e5d8'))); // piso bege claro
+    g.add(box(B.x1 - B.x0 - 0.3, 0.25, 0.3, S('#f4f4f2'), f.cx, H - 0.12, 3.0)); // viga no teto
+    // parede dos armários: nichos abertos, armários suspensos e armário alto com prateleira de brinquedos
+    g.add(box(1.7, 0.5, 0.35, white, B.x0 + 1.2, 2.1, 4.7));
+    ['#f2823a', '#2a2a2e', '#e8e0d0'].forEach((c, i) => g.add(box(0.5, 0.12, 0.25, S(c), B.x0 + 0.7 + i * 0.5, 1.95 + (i % 2) * 0.28, 4.7)));
+    g.add(box(2.0, 0.5, 0.35, white, B.x0 + 3.2, 2.1, 4.7));
+    g.add(box(0.9, 2.2, 0.5, white, B.x1 - 0.7, 1.1, 4.65));
+    g.add(box(0.5, 0.7, 0.3, S('#f0ebe0'), B.x1 - 1.3, 0.4, 4.7)); // prateleira com carrinhos e bichinhos
+    ['#f2c21a', '#d63a2f', '#9a5a2a'].forEach((c, i) => g.add(box(0.12, 0.1, 0.18, S(c), B.x1 - 1.45 + i * 0.15, 0.55, 4.7)));
+    // duas mesinhas dobráveis baixas com cadeirinhas rosa sob os armários
+    table(g, B.x0 + 0.9, 4.55, 1.4, 0.55);
+    table(g, B.x0 + 2.6, 4.55, 1.4, 0.55);
+    for (const x of [B.x0 + 0.6, B.x0 + 1.1, B.x0 + 2.7]) chair(g, x, 4.05, pink);
+    tv(g, B.x0 + 0.14, 1.5, 3.9, Math.PI / 2); // TV na parede lateral
+    // fitas de papel crepom penduradas no teto
+    [['#f08fb8', 7.5, 3.5], ['#f2d230', 8.6, 2.6], ['#2f9be0', 9.6, 3.8], ['#f08a5a', 7.0, 2.8]].forEach(([c, x, z]) => g.add(box(0.07, 0.7, 0.02, new THREE.MeshBasicMaterial({ color: c }), x, H - 0.4, z)));
   },
   arca(g, f) {
     const { B } = f;
@@ -197,12 +208,8 @@ const decorators = {
     const { B } = f;
     const gray = S('#8f969c');
     g.add(slab(B.x0 + 0.1, B.x1 - 0.1, 0, H, -4.9, -4.88, gray));
-    g.add(slab(B.x1 - 0.12, B.x1 - 0.1, 0, H, B.z0 + 0.1, -3.0, gray)); // cantinho calmo: paredes cinza só no fundo
-    g.add(slab(B.x0 + 0.1, B.x0 + 0.12, 0, H, B.z0 + 0.1, -3.0, gray));
-    // parte da frente branca, com mesinhas baixas, cadeirinhas rosa e armários suspensos
-    table(g, B.x1 - 0.6, -2.3, 0.6, 1.4);
-    for (let i = 0; i < 3; i++) chair(g, B.x1 - 1.1, -2.8 + i * 0.5, '#e89aa8');
-    g.add(box(0.35, 0.6, 1.6, white, B.x1 - 0.25, 2.1, -2.3));
+    g.add(slab(B.x1 - 0.12, B.x1 - 0.1, 0, H, B.z0 + 0.1, B.z1 - 0.1, gray));
+    g.add(slab(B.x0 + 0.1, B.x0 + 0.12, 0, H, B.z0 + 0.1, B.z1 - 0.1, gray));
     const tiles = ['#d63a2f', '#f2d230', '#2d6fd0', '#2fb36a', '#3a8de0', '#d63a2f'];
     tiles.forEach((c, i) => {
       const cx = B.x0 + 0.6 + (i % 3) * 0.55, cz = -4.6 + Math.floor(i / 3) * 0.55;
