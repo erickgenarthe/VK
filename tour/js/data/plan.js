@@ -64,7 +64,7 @@ export const OUTDOOR = {
   landing: { x0: -2.0, x1: 0, z0: -1.2, z1: 2.0 },
   tent: { x0: -23, x1: -12, z0: -4.5, z1: 4.5 },
   desk: { x: -21.5, z: -3.2 },
-  trampoline: { x: -14.5, z: 2, r: 1.6 },
+  trampoline: { x: -12, z: -7.5, r: 1.6 },
 };
 
 const wp = (id, x, z, kind, roomId = null, neighbors = [], pano = null) =>
@@ -78,7 +78,7 @@ const chainIds = ['tenda', 'cama-elastica', 'rampa-base', 'rampa-topo', 'patamar
 
 const points = [
   wp('tenda', -24.5, 3, 'outdoor'),
-  wp('cama-elastica', -17.5, 1.5, 'outdoor'),
+  wp('cama-elastica', -15.8, -7.5, 'outdoor'),
   wp('rampa-base', -1.1, -9.6, 'ramp'),
   wp('rampa-topo', -1.1, -1.6, 'ramp'),
   wp('patamar', -1.1, 0, 'ramp'),

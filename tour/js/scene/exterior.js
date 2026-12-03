@@ -14,7 +14,7 @@ function ground(m) {
   g1.name = 'chao';
   g1.add(slab(g.x0 - 20, 0.2, -0.3, 0, g.z0 - 20, g.z1 + 20, m.solid('#a89a82'))); // terra batida
   const t = OUTDOOR.tent;
-  g1.add(slab(t.x0 - 1, t.x1 + 3, 0, 0.03, t.z0 - 1, t.z1 + 1, m.solid('#5f6368'))); // laje de concreto sob a tenda
+  g1.add(slab(t.x0 - 1, -0.3, 0, 0.03, -11, t.z1 + 1, m.solid('#5f6368'))); // laje de concreto sob a tenda
   return g1;
 }
 
