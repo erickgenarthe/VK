@@ -11,7 +11,7 @@ export const TOUR_STOPS = [
   { waypointId: 'cama-elastica', title: 'Cama elástica', text: 'Do lado de fora, a cama elástica com rede de proteção faz a alegria da criançada.', yaw: 0 },
   { waypointId: 'rampa-base', title: 'Rampa de acesso', text: 'A rampa sobe rente à parede até a porta do Kids, com corrimão do lado aberto e acesso fácil para carrinhos e cadeiras de rodas.', yaw: Math.PI / 2 },
   { waypointId: 'entrada', title: 'Entrada', text: 'Pela porta de vidro você entra no corredor do Videira Kids, cheio de cor e com a frase "viver, amar, servir e se divertir".', yaw: 0 },
-  roomStop('culto', -2.5), // de frente para o palco e o telão
+  roomStop('culto', Math.PI), // de frente para o palco e o telão
   roomStop('ninho', -Math.PI / 2),
   roomStop('banheiro', -Math.PI / 2),
   roomStop('farol', -Math.PI / 2),

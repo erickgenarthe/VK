@@ -25,12 +25,12 @@ export const BUILDING_FLOOR_Y = 0.6; // piso do prédio fica no topo da rampa
 
 export const CORRIDOR = { x0: 0, x1: 26, z0: -1, z1: 1 };
 
-const room = (id, name, side, x0, x1, color, age, caption, known = true) => ({
+const room = (id, name, side, x0, x1, color, age, caption, known = true, doorX = (x0 + x1) / 2) => ({
   id,
   name,
   side,
   bounds: side === 'left' ? { x0, x1, z0: -5, z1: -1 } : { x0, x1, z0: 1, z1: 5 },
-  door: { x: (x0 + x1) / 2, width: 1 },
+  door: { x: doorX, width: 1 },
   color,
   age,
   caption,
@@ -39,7 +39,8 @@ const room = (id, name, side, x0, x1, color, age, caption, known = true) => ({
 
 export const ROOMS = [
   room('culto', 'Estação Culto', 'left', 0, 8.4, PALETTE.culto, null,
-    'Aqui as crianças louvam, adoram e ouvem a Palavra de Deus. Também aprendem sobre generosidade, num momento pensado para a idade delas.'),
+    'Aqui as crianças louvam, adoram e ouvem a Palavra de Deus. Também aprendem sobre generosidade, num momento pensado para a idade delas.',
+    true, 7.6), // porta no final da sala, na ponta oposta ao palco
   room('ninho', 'Ninho', 'left', 8.4, 14, PALETTE.ninho, '0 a 1 ano',
     'É a sala dos bebês. Fazemos dinâmicas de interação com foco sensorial, e a equipe fala, ora e apresenta a Palavra de Jesus para eles desde bem novinhos.'),
   room('banheiro', 'Banheiro', 'left', 14, 17.2, '#1f5fbf', null,
