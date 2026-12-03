@@ -53,7 +53,7 @@ export const ROOMS = [
   room('arca', 'Arca', 'right', 11.4, 17.2, PALETTE.arca, '2 a 3 anos',
     'A Arca é o espaço dos pequenos de 2 a 3 anos: tatame macio, brinquedos e atividades.'),
   room('apoio', 'Sala de apoio', 'right', 17.2, 20, PALETTE.neutro, null,
-    'Espaço de apoio para a equipe que cuida das crianças.'),
+    'Sala de apoio: onde a equipe guarda brinquedos e materiais para cuidar bem das crianças.'),
 ];
 
 export const OUTDOOR = {

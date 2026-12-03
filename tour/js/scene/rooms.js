@@ -210,12 +210,24 @@ const decorators = {
   },
   apoio(g, f) {
     const { B } = f;
-    tv(g, B.x0 + 0.9, 1.5, 4.84, 0);
-    g.add(box(1.4, 0.5, 0.35, white, B.x0 + 1.9, 2.25, 4.7)); // armários suspensos
-    g.add(box(0.5, 1.9, 0.5, white, B.x1 - 0.4, 0.95, 4.65));
-    table(g, B.x1 - 1.2, 4.2, 1.6, 0.55);
-    for (let i = 0; i < 3; i++) chair(g, B.x1 - 1.7 + i * 0.5, 3.75, '#e89aa8');
-    g.add(slab(B.x0 + 0.1, B.x1 - 0.1, 0, 0.02, B.z0 + 0.1, B.z1 - 0.1, S('#e4ded2')));
+    const yellow = S('#f2c21a'), blk = S('#1d1f23'), gray = S('#cfd2d4');
+    g.add(slab(B.x0 + 0.1, B.x0 + 0.12, 0, H, B.z0 + 0.1, B.z1 - 0.1, yellow)); // paredes laterais amarelas
+    g.add(slab(B.x1 - 0.12, B.x1 - 0.1, 0, H, B.z0 + 0.1, B.z1 - 0.1, yellow));
+    g.add(slab(B.x0 + 0.1, B.x1 - 0.1, 0, H, 4.88, 4.9, blk)); // parede do fundo preta (lousa)
+    g.add(slab(B.x0 + 0.1, B.x1 - 0.1, 0, 0.02, B.z0 + 0.1, B.z1 - 0.1, S('#f1f0ea')));
+    g.add(box(0.8, 0.25, 0.2, S('#efe6c8'), B.x0 + 1.4, 2.3, 4.78)); // ar-condicionado
+    g.add(box(1.6, 0.35, 0.8, blk, f.cx, 0.17, 4.5)); // plataforma preta acolchoada
+    g.add(box(0.3, 0.2, 0.3, S('#e8c21a'), f.cx - 0.3, 0.45, 4.5)); // caixa de brinquedos
+    // armários cinza de duas portas na parede direita
+    for (let i = 0; i < 3; i++) g.add(box(0.5, 1.6, 0.8, gray, B.x1 - 0.4, 0.8, 1.9 + i * 0.85));
+    g.add(slab(B.x1 - 0.5, B.x1 - 0.12, 1.9, 1.95, 3.6, 4.85, blk)); // prateleira alta preta
+    [['#2aa86a', 4.1], ['#e8798a', 4.5], ['#f2c21a', 4.75]].forEach(([c, z]) => g.add(box(0.3, 0.3, 0.3, S(c), B.x1 - 0.32, 2.1, z)));
+    // estante de plástico preta com caixas na parede esquerda
+    for (let i = 0; i < 4; i++) g.add(box(0.5, 0.03, 1.4, blk, B.x0 + 0.4, 0.3 + i * 0.5, 2.9));
+    for (const z of [2.3, 3.5]) g.add(box(0.04, 1.8, 0.04, blk, B.x0 + 0.65, 0.9, z));
+    ['#f4f1e6', '#7fb3e8', '#e5d4a8'].forEach((c, i) => g.add(box(0.4, 0.3, 0.5, S(c), B.x0 + 0.4, 0.5 + i * 0.5, 2.9)));
+    g.add(box(0.3, 0.4, 0.3, blk, B.x0 + 0.5, 0.2, 1.7)); // lixeira preta
+    g.add(box(0.4, 0.4, 0.4, white, B.x1 - 0.6, 0.2, 4.2)); // cadeira de plástico branca
   },
   generico(g, f) { // banheiro, farol, apoio: modelo simples
     const { B, dir } = f;
