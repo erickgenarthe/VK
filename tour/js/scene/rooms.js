@@ -162,36 +162,36 @@ const decorators = {
   },
   banheiro(g, f) {
     const { B } = f;
-    const granite = S('#5d5650'), glass = S('#bfe0cf'), tile = S('#f1f0ea');
+    const granite = S('#5d5650'), glass = S('#c9e6d6'), tile = S('#f1f0ea'), wallM = S('#eeede8');
     g.add(slab(B.x0 + 0.1, B.x1 - 0.1, 0, H, -4.9, -4.88, tile)); // azulejo branco no fundo
-    g.add(slab(B.x0 + 0.1, B.x1 - 0.1, 0.9, 2.3, -4.88, -4.86, S('#cdd6da'))); // espelho
-    g.add(box(B.x1 - B.x0 - 0.4, 0.06, 0.55, granite, f.cx, 0.82, -4.6)); // bancada de granito
-    g.add(box(B.x1 - B.x0 - 0.4, 0.3, 0.05, granite, f.cx, 0.98, -4.86));
-    for (let i = 0; i < 3; i++) {
-      const x = B.x0 + 0.65 + i * 0.95;
-      g.add(box(0.5, 0.14, 0.38, white, x, 0.92, -4.6)); // cuba retangular
-      g.add(box(0.04, 0.22, 0.04, S('#c9ced2'), x, 1.05, -4.82)); // torneira
-    }
-    g.add(box(0.2, 0.28, 0.12, S('#222'), B.x1 - 0.3, 1.5, -4.82)); // saboneteira / toalheiro
-    // boxes: divisórias de granito e portas de vidro fosco verde na parede lateral
     // corredorzinho de entrada: paredes laterais fecham o trecho até a porta interna
-    const wallM = S('#eeede8');
     g.add(slab(B.x0 + 0.1, 15.1, 0, H, -3.3, -1.1, wallM));
     g.add(slab(16.1, B.x1 - 0.1, 0, H, -3.3, -1.1, wallM));
     g.add(slab(15.1, 16.1, 0, 0.03, -3.32, -3.2, S('#9a9388'))); // soleira de granito da porta interna
-    g.add(slab(15.1, 16.1, 0, 0.03, -1.3, -1.1, S('#9a9388'))); // soleira de granito na entrada do corredorzinho
-    g.add(slab(15.55, 15.65, 0, 0, -3.3, -3.3, wallM));
-    g.add(box(0.05, 2.1, 0.9, glass, 15.1, 1.05, -3.3)); // porta interna aberta
-    g.add(slab(15.45, 15.75, H - 0.02, H, -2.3, -2.0, new THREE.MeshBasicMaterial({ color: '#ffffff' }))); // luminária quadrada
+    g.add(slab(15.1, 16.1, 0, 0.03, -1.3, -1.1, S('#9a9388'))); // soleira de granito na entrada
+    g.add(box(0.05, 2.1, 0.9, S('#e9e8e2'), 15.1, 1.05, -3.3)); // porta interna aberta
+    g.add(slab(15.45, 15.75, H - 0.02, H, -2.3, -2.0, new THREE.MeshBasicMaterial({ color: '#ffffff' }))); // luminária
     g.add(box(0.02, 0.12, 0.08, white, 15.14, 1.2, -1.6)); // interruptor
-    for (let i = 0; i < 2; i++) {
-      const z = -3.8 - i * 0.7;
-      g.add(box(0.05, 1.9, 0.12, granite, B.x1 - 0.1, 0.95, z + 0.35));
-      g.add(box(0.03, 1.8, 0.7, glass, B.x1 - 0.1, 0.95, z));
+    // boxes de frente para a porta: portas de vidro fosco verde entre divisórias altas de granito
+    [14.25, 14.9, 15.55].forEach((x) => g.add(box(0.06, 2.0, 0.5, granite, x, 1.0, -4.6)));
+    [14.58, 15.22].forEach((x, i) => {
+      g.add(box(0.6, 1.9, 0.03, glass, x, 0.95, -4.35));
+      g.add(box(0.12, 0.17, 0.02, i ? S('#d9482b') : S('#1f5fbf'), x, 1.45, -4.33)); // cartaz masculino/feminino
+    });
+    // pias na parede da direita: bancada de granito, cubas, espelho e saboneteira
+    const gx = B.x1 - 0.1;
+    g.add(slab(gx - 0.01, gx, 0.9, 2.3, -4.8, -3.4, S('#cdd6da'))); // espelho
+    g.add(box(0.55, 0.06, 1.5, granite, B.x1 - 0.4, 0.82, -4.1));
+    g.add(box(0.05, 0.3, 1.5, granite, gx - 0.03, 0.98, -4.1));
+    for (let i = 0; i < 3; i++) {
+      const z = -3.65 - i * 0.45;
+      g.add(box(0.38, 0.14, 0.4, white, B.x1 - 0.4, 0.92, z)); // cuba retangular
+      g.add(box(0.04, 0.22, 0.04, S('#c9ced2'), B.x1 - 0.2, 1.05, z)); // torneira
     }
-    label(g, '♿', 0.3, 0.3, B.x1 - 0.12, 1.5, -3.7, -Math.PI / 2, { bg: '#1f5fbf', fg: '#fff', font: 'bold 60px sans-serif' });
+    g.add(box(0.12, 0.28, 0.2, S('#222'), gx - 0.06, 1.5, -3.6)); // dispensador de papel
     g.add(slab(B.x0 + 0.1, B.x1 - 0.1, 0.0, 0.025, B.z0 + 0.1, B.z1 - 0.1, S('#efeee6')));
-    g.add(box(0.35, 0.5, 0.35, S('#2b2b2e'), B.x0 + 0.5, 0.25, -3.6)); // lixeira
+    g.add(box(0.35, 0.28, 0.3, S('#9ad24a'), 16.2, 0.14, -4.0)); // banquinho verde
+    g.add(box(0.35, 0.55, 0.35, S('#2b2b2e'), B.x1 - 0.45, 0.28, -3.4)); // lixeira
   },
   farol(g, f) {
     const { B } = f;
