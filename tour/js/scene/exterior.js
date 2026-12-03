@@ -14,7 +14,7 @@ function ground(m) {
   g1.name = 'chao';
   g1.add(slab(g.x0 - 20, 0.2, -0.3, 0, g.z0 - 20, g.z1 + 20, m.solid('#a89a82'))); // terra batida
   const t = OUTDOOR.tent;
-  g1.add(slab(t.x0 - 1, -0.3, 0, 0.03, -11, t.z1 + 1, m.solid('#5f6368'))); // laje de concreto sob a tenda
+  g1.add(slab(t.x0 - 1, -0.3, 0, 0.03, t.z0 - 1, t.z1 + 1, m.solid('#5f6368'))); // laje de concreto sob a tenda
   return g1;
 }
 
@@ -87,10 +87,10 @@ function tree() {
   const g = new THREE.Group();
   g.name = 'arvore';
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.65, 4, 8), new THREE.MeshLambertMaterial({ color: '#4a3a2c' }));
-  trunk.position.set(-12, 2, 10);
+  trunk.position.set(-12, 2, -17);
   g.add(trunk);
   const crown = new THREE.Mesh(new THREE.SphereGeometry(4.5, 10, 8), new THREE.MeshLambertMaterial({ color: '#2f5c33' }));
-  crown.position.set(-12, 6.2, 10);
+  crown.position.set(-12, 6.2, -17);
   g.add(crown);
   return g;
 }
@@ -193,8 +193,8 @@ function surroundings(m) {
   const g = new THREE.Group();
   g.name = 'entorno';
   const cols = ['#6b6e72', '#9aa0a6', '#8c2f2f', '#d8d8d8', '#2e3a4a', '#6b6e72'];
-  [[-29, -10, 0.2], [-29, -6.5, -0.1], [-29, 8, 0.1], [-29, 11.5, 0], [-8, -12, Math.PI / 2], [-5, 10, Math.PI / 2], [-20, 11, 0]].forEach(([x, z, r], i) => g.add(car(x, z, r, cols[i % cols.length])));
-  g.add(lamp(-10, -6)); g.add(lamp(-27, 4)); g.add(lamp(-6, 9));
+  [[-29, -10, 0.2], [-29, -6.5, -0.1], [-29, 8, 0.1], [-29, 11.5, 0], [-24, -12, Math.PI / 2], [-5, 10, Math.PI / 2], [-20, 11, 0]].forEach(([x, z, r], i) => g.add(car(x, z, r, cols[i % cols.length])));
+  g.add(lamp(-28, -8)); g.add(lamp(-27, 4)); g.add(lamp(-6, 9));
   g.add(slab(-34, -0.2, 0, 3.2, -14.4, -14.2, m.solid('#8a8d90'))); // muro ao fundo
   return g;
 }
