@@ -73,12 +73,13 @@ const wp = (id, x, z, kind, roomId = null, neighbors = [], pano = null) =>
 // Pontos de parada em frente a cada porta, em ordem de x.
 const doorStops = ROOMS.map((r) => ({ r, x: r.door.x })).sort((a, b) => a.x - b.x || a.r.id.localeCompare(b.r.id));
 
-const chainIds = ['tenda', 'cama-elastica', 'rampa-base', 'rampa-topo', 'patamar', 'entrada',
+const chainIds = ['tenda', 'cama-elastica', 'desvio', 'rampa-base', 'rampa-topo', 'patamar', 'entrada',
   ...doorStops.map((d) => 'c-' + d.r.id), 'fim'];
 
 const points = [
   wp('tenda', -19.5, -6.5, 'outdoor'),
   wp('cama-elastica', -13.4, -9, 'outdoor'),
+  wp('desvio', -10, -11.3, 'outdoor'), // contorna a cama elástica
   wp('rampa-base', -1.1, -9.6, 'ramp'),
   wp('rampa-topo', -1.1, -1.6, 'ramp'),
   wp('patamar', -1.1, 0, 'ramp'),
