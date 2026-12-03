@@ -71,40 +71,43 @@ const decorators = {
     const { B } = f;
     const carpet = S('#9ea5ad');
     g.add(slab(B.x0 + 0.1, B.x1 - 0.1, 0, 0.02, B.z0 + 0.1, B.z1 - 0.1, carpet)); // carpete cinza
-    // palco baixo com paredes pretas no canto do fundo
-    const sx0 = B.x0 + 0.3, sx1 = B.x0 + 5.4;
-    g.add(slab(sx0, sx1, 0, 0.3, -4.9, -3.7, S('#8d949b')));
-    g.add(slab(sx0, sx1, 0, H, -4.9, -4.88, black));
-    g.add(slab(sx0, sx0 + 0.02, 0, H, -4.9, -3.7, black));
-    g.add(slab(sx1 - 0.02, sx1, 0, 1.5, -4.9, -3.7, black));
-    tv(g, B.x0 + 2.8, 1.9, -4.84, 0);
-    for (const x of [sx0 + 0.3, sx1 - 0.3]) g.add(box(0.4, 0.55, 0.35, black, x, 2.1, -4.7)); // caixas de som
-    for (const x of [sx0 + 1.6, sx0 + 3.2, sx0 + 4.2]) { // microfones com pedestal
-      g.add(box(0.03, 1.3, 0.03, black, x, 0.95, -4.3));
-      g.add(box(0.5, 0.02, 0.02, black, x, 0.32, -4.3));
+    // Palco na parede lateral esquerda (x0), perpendicular à porta, com paredes pretas e o telão nela.
+    const sx1 = B.x0 + 2.1, pz0 = -4.9, pz1 = -1.7;
+    g.add(slab(B.x0 + 0.02, sx1, 0, 0.3, pz0, pz1, S('#8d949b')));          // plataforma
+    g.add(slab(B.x0, B.x0 + 0.02, 0, H, pz0, pz1 + 0.2, black));            // parede preta lateral
+    g.add(slab(B.x0, sx1 + 0.2, 0, H, -4.9, -4.88, black));                 // canto do fundo, também preto
+    const t = box(1.3, 0.75, 0.05, black, B.x0 + 0.06, 1.8, -3.3);          // telão voltado para o centro da sala
+    t.rotation.y = Math.PI / 2; g.add(t);
+    for (const z of [-4.5, -2.0]) g.add(box(0.35, 0.55, 0.4, black, B.x0 + 0.25, 2.3, z)); // caixas de som
+    g.add(box(0.05, 0.05, 3.1, black, B.x0 + 1.0, H - 0.25, -3.3));         // barra de refletores
+    for (const z of [-4.3, -3.3, -2.3]) { // refletores PAR
+      const par = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.2, 12), black);
+      par.position.set(B.x0 + 1.0, H - 0.4, z); g.add(par);
     }
-    g.add(box(0.35, 0.5, 0.35, S('#b8854f'), sx0 + 2.6, 0.55, -4.6)); // cajón
+    for (const z of [-2.6, -3.5, -4.2]) { // microfones com pedestal
+      g.add(box(0.03, 1.3, 0.03, black, B.x0 + 1.3, 0.95, z));
+      g.add(box(0.02, 0.02, 0.5, black, B.x0 + 1.3, 0.32, z));
+    }
+    g.add(box(0.35, 0.5, 0.35, S('#b8854f'), B.x0 + 0.7, 0.55, -3.9));      // cajón
     const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.9, 16), S('#f2f0e6'));
-    drum.position.set(sx0 + 0.6, 0.75, -4.55); g.add(drum); // barril colorido "Kids"
+    drum.position.set(B.x0 + 0.6, 0.75, -4.5); g.add(drum);                 // barril colorido
     [['#3cc6b0', 0.3], ['#f2d230', 0.55], ['#7a3fb0', 0.8]].forEach(([c, y]) => {
-      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.285, 0.285, 0.12, 16), S(c)); band.position.set(sx0 + 0.6, y + 0.3, -4.55); g.add(band);
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.285, 0.285, 0.12, 16), S(c)); band.position.set(B.x0 + 0.6, y + 0.3, -4.5); g.add(band);
     });
-    // mesa de som preta, em frente ao palco, e cadeirinha amarela
-    g.add(box(1.9, 1.0, 0.8, black, B.x0 + 6.2, 0.5, -3.1));
-    g.add(box(0.4, 0.45, 0.04, S('#222'), B.x0 + 6.0, 1.1, -3.3));
-    chair(g, B.x0 + 6.9, -2.6, '#f2c82e');
-    // nicho de cubículos com monitor, cadeirinhas empilhadas (roxo, azul-claro, verde) ao lado da porta
-    cubby(g, B.x0 + 2.4, 1.7, -1.3, 1.6, 0.8, 0.3, '#f0e9dc');
-    g.add(box(0.4, 0.25, 0.05, black, B.x0 + 2.4, 2.3, -1.2));
-    [['#4b2aa0', 1.9], ['#9ad4e0', 2.3], ['#4b2aa0', 2.7]].forEach(([c, x]) => {
+    // Mesa de som preta: a lateral (ponta) fica de frente para a porta e a frente da mesa olha para o telão (-x).
+    const dx = B.x0 + 3.3, dz0 = -3.6, dz1 = -1.7;
+    g.add(slab(dx - 0.4, dx + 0.4, 0, 1.0, dz0, dz1, black));
+    g.add(slab(dx - 0.42, dx + 0.42, 1.0, 1.03, dz0 - 0.02, dz1 + 0.02, S('#2a2b2e'))); // tampo de granito
+    g.add(box(0.3, 0.05, 0.45, S('#222'), dx - 0.1, 1.07, -2.6));           // mesa de som (mixer)
+    chair(g, B.x0 + 4.2, -3.4, '#f2c82e');                                 // cadeirinha amarela atrás da mesa
+    // Nicho de cubículos com monitor e cadeirinhas empilhadas na parede da porta, à direita de quem entra.
+    cubby(g, B.x0 + 5.7, 1.7, -1.3, 1.6, 0.8, 0.3, '#f0e9dc');
+    g.add(box(0.4, 0.25, 0.05, black, B.x0 + 5.7, 2.3, -1.2));
+    [['#4b2aa0', 5.2], ['#9ad4e0', 5.6], ['#4b2aa0', 6.0]].forEach(([c, x]) => {
       for (let i = 0; i < 6; i++) g.add(box(0.3, 0.07, 0.3, S(i % 2 ? '#5fb89a' : c), B.x0 + x, 0.08 + i * 0.07, -1.4));
       g.add(box(0.3, 0.3, 0.04, S(c), B.x0 + x, 0.5, -1.55));
     });
     g.add(box(0.2, 0.3, 0.9, S('#f4f4f2'), B.x1 - 0.2, 2.3, -3.0)); // ar-condicionado
-    for (const x of [1.5, 6.8]) { // refletores PAR no teto
-      const par = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.2, 12), black);
-      par.position.set(B.x0 + x, H - 0.15, -3.8); g.add(par);
-    }
     g.add(box(B.x1 - B.x0 - 0.3, 0.25, 0.3, S('#f4f4f2'), f.cx, H - 0.12, -3.3)); // viga no teto
   },
   ninho(g, f) {
